@@ -549,7 +549,7 @@ function render(){
 }
 const onlineBadge=()=>onState==='on'?'<span class="good">● ONLINE</span>':onState==='connecting'?'<span class="dim">○ connecting…</span>':onState==='error'?'<span class="bad">● online unavailable</span>':'<span class="dim">○ offline</span>';
 const MENU=[['STORY MODE','story'],['VS MODE','vs'],['CAMPAIGN · BETA','camp'],['LEADERBOARDS','boards'],['PROFILE','profile'],['RECORDS','records'],['SETTINGS','settings']];
-const BUILD='build 22 · Nov 30';
+const BUILD='build 23 · Nov 30';
 function titleV(){
   return `<div class="home"><div class="homeL"><div class="title"><div class="potato">${SPUD()}</div><div class="tblock"><h1>HOT <span class="h">POTATO</span>,<br>ESQ.</h1></div><p class="flav">${FLAV[flavI]}</p>
   <nav class="menu">${MENU.map((m,i)=>`<button class="mi ${i===menuI?'on':''}" data-act="menu" data-v="${m[1]}" id="mi-${m[1]}">${m[0]}</button>`).join('')}</nav>
@@ -1567,7 +1567,7 @@ const REGIONS={cp:{key:'camp',name:'CIV PRO PREFECTURE',course:'CIVIL PROCEDURE'
  retake1:[[P_,'* Still sharp. Good.'],[null,'* You passed the fall final again.']],retake2:[[P_,'* Even in the spring. Impressive.'],[null,'* You passed the spring final again.']],
  win1:got=>[[P_,'* ...'],[P_,'* Well.'],[P_,'* That was a well-pleaded performance.'],[P_,'* Subject matter jurisdiction first. Always. You remembered.'],[null,'* You passed the FALL SEMESTER of CIVIL PROCEDURE.'],[P_,'* Here. You\u2019ve earned this. Use it wisely. Or at least legibly.'],...got,[null,'* NEW PROFILE PICTURE UNLOCKED: PREFECTURE GRADUATE.'],[null,'* ...'],[null,'* The bell rings again.'],[P_,'* Oh. Did I not mention? There\u2019s a spring semester.'],[null,'* SPRING SEMESTER has begun.'],[null,'* Everyone in town has new, harder problems. The students want rematches.'],[null,'* A new 3L has been spotted at the COURTHOUSE.'],[null,'* (You can now equip 3 items.)']],
  win2:[[P_,'* ...'],[P_,'* Two semesters. Twenty problems solved. A whole town, procedurally sound.'],[P_,'* I\u2019m not supposed to have favorite students.'],[P_,'* I have a favorite procedural rule, though. Rule 1. You know why.'],[null,'* \u201c...the just, speedy, and inexpensive determination of every action.\u201d'],[null,'* You passed CIVIL PROCEDURE.'],[null,'* NEW PROFILE PICTURE UNLOCKED: SPRING LAUREATE.'],[null,'* CIV PRO PREFECTURE COMPLETE.'],[null,'* (The train at the station runs to the TORTS TUNDRA. CONTRACTS COAST is still being surveyed.)']]}};
-const RID=()=>S.campR==='torts'&&REGIONS.torts?'torts':'cp';
+const RID=()=>S.campR&&REGIONS[S.campR]?S.campR:'cp';
 const REG=()=>REGIONS[RID()];
 
 /* ---------- state ---------- */
@@ -1601,9 +1601,9 @@ function cNpcInit(){REG().npcs.forEach(n=>{if(!NP()[n.id])NP()[n.id]={x:n.x,y:n.
 function cTrollFix(){const B=REG().block;if(!B)return;const t=NP()[B.npc];if(!t)return;const [x,y]=cDone(B.q)?B.to:B.at;if(!t.mv){t.x=x;t.y=y}}
 function cNpcAt(x,y){return REG().npcs.find(n=>{if(!cHere(n))return false;const p=NP()[n.id];return p&&p.x===x&&p.y===y})}
 function cPlayerAt(x,y){const c=cS();return (c.x===x&&c.y===y)||(CM.mov&&CM.mov.x===x&&CM.mov.y===y)}
-function cWalkable(x,y){const T=cMapT();if(y<0||x<0||y>=T.length||x>=T[0].length)return false;return (cMapM().walk||CWALKS).includes(T[y][x])}
+function cWalkable(x,y){const T=cMapT();if(y<0||x<0||y>=T.length||x>=T[0].length)return false;const M=cMapM();if(M.wf)return M.wf(T[y][x],x,y);return (M.walk||CWALKS).includes(T[y][x])}
 function cWalk(x,y){return cWalkable(x,y)&&!cNpcAt(x,y)}
-function cMark(n){if(n.stu)return cS()[BK()][n.stu]?'':'duel';if(n.id===REG().prof)return cDoneN()>=10&&!cS()['won'+SEM()]?'duel':'';return cStepFor(n.id)?'!':''}
+function cMark(n){if(n.train)return 'train';if(n.stu)return cS()[BK()][n.stu]?'':'duel';if(n.id===REG().prof)return cDoneN()>=10&&!cS()['won'+SEM()]?'duel':'';return cStepFor(n.id)?'!':''}
 function cStepFor(id){for(const q of QL()){const i=cS()[QK()][q.id]||0;if(i<q.steps.length&&q.steps[i].npc===id)return {q,i}}return null}
 
 /* ---------- entering, leaving, moving between maps ---------- */
@@ -1643,7 +1643,7 @@ function campOv(){const el=document.getElementById('cov');if(!el)return;campHUD(
 function campMenuV(){const c=cS(),bag=cBag(),tab=CM.menu.tab,items=Object.keys(CITEMS).filter(cHas),left=Object.keys(CITEMS).length-items.length;
   const body=tab==='bag'?(items.length?items.map((k,i)=>{const it=CITEMS[k],on=cEq(k);return `<div class="citem ${CM.mi===i?'sel':''}"><span class="cic">${spr(it.s,it.c)}</span><div><b>${esc(it.n)}</b>${on?' <span class="good">· equipped</span>':''}<div class="dim">${esc(it.d)}</div></div><button class="btn ${on?'':'gold'}" data-act="camp" data-v="eq:${k}" id="ceq-${k}">${on?'UNEQUIP':'EQUIP'}</button></div>`}).join(''):'<p class="dim">* Your bag is empty. It is a very nice bag, though.</p>')+`<p class="dim" style="margin:8px 0 0">Equipped ${bag.eq.length}/${cSlots()}${cSlots()<3?' (3 slots once you reach any spring semester)':''}. Items only work in campaign matches. ${left} item${left===1?'':'s'} still out there.</p>`
    :QL().map(q=>{const i=c[QK()][q.id]||0,d=i>=q.steps.length,n=CNPCBY[q.steps[Math.min(i,q.steps.length-1)].npc];return `<div class="cql ${d?'done':''}"><b>${d?'✔':i?'…':'·'} ${esc(q.name)}</b> <span class="dim">${d?'solved':i?`step ${i+1}/3 · talk to ${esc(n.n)}`:'not started'}</span></div>`}).join('')
-     +`<div class="cql"><b>${Object.keys(STU()).every(k=>c[BK()][k])?'✔':'·'} Student duels</b> <span class="dim">${Object.keys(STU()).filter(k=>c[BK()][k]).length}/${Object.keys(STU()).length} won</span></div><div class="cql"><b>${c['won'+SEM()]?'✔':'·'} ${SEM()===2?'Spring':'Fall'} final</b> <span class="dim">${cDoneN()>=10?(c['won'+SEM()]?'passed':'the LAW SCHOOL is open'):'opens when all 10 problems are solved'}</span></div>`+(REG().arcSum?REG().arcSum():'');
+     +`<div class="cql"><b>${Object.keys(STU()).every(k=>c[BK()][k])?'✔':'·'} Student duels</b> <span class="dim">${Object.keys(STU()).filter(k=>c[BK()][k]).length}/${Object.keys(STU()).length} won</span></div><div class="cql"><b>${c['won'+SEM()]?'✔':'·'} ${SEM()===2?'Spring':'Fall'} final</b> <span class="dim">${cDoneN()>=10?(c['won'+SEM()]?'passed':'the LAW SCHOOL is open'):'opens when all 10 problems are solved'}</span></div>`+(REG().arcSum?REG().arcSum():'')+`<div class="cql"><b>\u{1F686} Travel</b> <span class="dim">talk to the CONDUCTOR at ${esc(REG().station||'the station')} to ride to another region</span></div>`;
   return `<div class="cmenu"><div class="row" style="margin:0 0 10px"><button class="btn ${tab==='bag'?'gold':''}" data-act="camp" data-v="tab:bag" id="ctab-bag">BAG</button><button class="btn ${tab==='q'?'gold':''}" data-act="camp" data-v="tab:q" id="ctab-q">QUESTS</button><button class="btn" data-act="camp" data-v="close" id="cclose">CLOSE ✕</button></div>${body}</div>`}
 
 /* ---------- dialogue (Undertale style) ---------- */
@@ -1701,8 +1701,9 @@ function campStudent(n){const k=n.stu,D=STU()[k],c=cS();
   if(c[BK()][k])return campSay(D.after);
   campSay(D.pre,()=>campAsk(`${D.n} wants to duel.`,'',[{t:'DUEL'},{t:'NOT NOW'}],i=>{if(i===0)campMatch(k);else campSay([[n.id,'* oh. okay. i’ll be here. studying. forever.']])}));
 }
-function campTrain(n){const to=n.train,dest=REGIONS[to];if(!dest)return campSay([[n.id,'* The line is closed for snow.']]);
-  campSay([[n.id,`* All aboard for the ${dest.name}!`],[n.id,'* The ride is free. Law students have suffered enough.']],()=>campAsk('Ride the train?','',[{t:`RIDE TO ${dest.name}`},{t:'STAY HERE'}],i=>{if(i===0)campTravel(to);else campSay([[n.id,'* The train will wait. It is very patient. Like a statute of repose.']])}))}
+function campTrain(n){const here=RID(),dests=Object.keys(REGIONS).filter(r=>r!==here);
+  const tag=r=>{const st=S[REGIONS[r].key];return st&&st.won2?' \u2714\u2714':st&&st.won1?' \u2714':''};
+  campSay([[n.id,'* All aboard! This is the campus line. It stops everywhere you\u2019ve got a course.'],[n.id,'* Where to? The ride is free. Law students have suffered enough.']],()=>campAsk('Where to?','',[...dests.map(r=>({t:`RIDE TO ${REGIONS[r].name}${tag(r)}`})),{t:'STAY HERE'}],i=>{if(i<dests.length)campTravel(dests[i]);else campSay([[n.id,'* The train will wait. It is very patient. Like a statute of repose.']])}))}
 function campProf(){const RG=REG(),c=cS(),P=RG.prof,sem=SEM(),won=c['won'+sem];
   if(cDoneN()<10&&!won)return campSay([[P,RG.profNotYet]]);
   const pre=won?RG.profAgain:RG.profPre[sem-1];
@@ -1815,7 +1816,8 @@ function campDraw(ts){const cv=document.getElementById('cv');if(!cv)return;const
   g.save();g.fillStyle='#000';g.fillRect(0,0,cv.width,cv.height);
   if(CM.fx>0){const a=CM.fx*4;g.translate(Math.round((Math.random()-.5)*a),Math.round((Math.random()-.5)*a))}
   const x0=Math.floor(camX),y0=Math.floor(camY),dg=CM.dungeon&&c.map===REG().final,MM=cMapM();
-  for(let y=Math.max(0,y0);y<=y0+CVH&&y<MH;y++)for(let x=Math.max(0,x0);x<=x0+CVW&&x<MW;x++){const sx=Math.round((x-camX)*CT),sy=Math.round((y-camY)*CT);if(MM.kind==='tundra')cTileT(g,T[y][x],x,y,sx,sy,ts);else if(MM.kind==='in')cTileIn(g,T[y][x],x,y,sx,sy,ts,dg,MM.th);else cTile(g,T[y][x],x,y,sx,sy,ts)}
+  for(let y=Math.max(0,y0);y<=y0+CVH&&y<MH;y++)for(let x=Math.max(0,x0);x<=x0+CVW&&x<MW;x++){const sx=Math.round((x-camX)*CT),sy=Math.round((y-camY)*CT);if(MM.kind==='tundra')cTileT(g,T[y][x],x,y,sx,sy,ts);else if(MM.kind==='coast')cTileK(g,T[y][x],x,y,sx,sy,ts);else if(MM.kind==='in')cTileIn(g,T[y][x],x,y,sx,sy,ts,dg,MM.th);else cTile(g,T[y][x],x,y,sx,sy,ts)}
+  if(MM.train)cTrainDraw(g,MM.train,camX,camY,ts);
   const ents=REG().npcs.filter(cHere).map(n=>{const p=NP()[n.id];let ex=p.x,ey=p.y,mv=false;if(p.mv){const k=Math.min(1,p.mv.t/p.mv.d);ex=p.mv.fx+(p.x-p.mv.fx)*k;ey=p.mv.fy+(p.y-p.mv.fy)*k;mv=true}return {n,p,x:ex,y:ey,mv}});
   ents.push({me:1,x:px,y:py});ents.sort((a,b)=>a.y-b.y);
   for(const e of ents){const sx=Math.round((e.x-camX)*CT),sy=Math.round((e.y-camY)*CT);if(sx<-16||sy<-20||sx>cv.width||sy>cv.height)continue;
@@ -1823,10 +1825,10 @@ function campDraw(ts){const cv=document.getElementById('cv');if(!cv)return;const
     else{const n=e.n,p=e.p,fr=e.mv?Math.floor(p.mv.t/(Math.min(180,(n.spd||320)/2)))%2:-1,bob=e.mv?(fr===1?1:0):Math.floor(ts/600+n.x)%2;
       if(n.swim){g.fillStyle=n.swim===2?'#5fc9c9':'#2d6cc0';g.fillRect(sx,sy+10,16,6);g.fillStyle=n.swim===2?'#bff0ee':'#5d9be0';g.fillRect(sx+2+Math.floor(ts/300)%4,sy+11,6,1)}else{g.fillStyle='rgba(0,0,0,.35)';g.fillRect(sx+3,sy+13,10,2)}
       cSpr(g,n.s,n.c,sx,sy-bob,p.dir==='left',fr);
-      const m=cMark(n);if(m){const my=sy-9-Math.floor(ts/300)%2;if(m==='duel'){g.fillStyle='#ff4d6d';g.fillRect(sx+7,my,2,6);g.fillRect(sx+5,my+4,6,1);g.fillRect(sx+7,my+6,2,2)}else{g.fillStyle='#ffd84a';g.fillRect(sx+7,my,2,5);g.fillRect(sx+7,my+6,2,2)}}}}
-  if(dg){g.fillStyle=MM.th==='ice'?`rgba(0,40,90,${.2+.06*Math.sin(ts/300)})`:`rgba(80,0,30,${.18+.06*Math.sin(ts/300)})`;g.fillRect(0,0,cv.width,cv.height)}
-  if(MM.snow||(dg&&MM.th==='ice'))cSnow(g,cv,ts,MM.snow?1:.5);
-  if(CM.fx>0){g.fillStyle=MM.th==='ice'?`rgba(200,240,255,${Math.min(.85,CM.fx)})`:`rgba(255,255,255,${Math.min(.85,CM.fx)})`;g.fillRect(-10,-10,cv.width+20,cv.height+20)}
+      const m=cMark(n);if(m){const my=sy-9-Math.floor(ts/300)%2;if(m==='train'){const ty=sy-12-Math.floor(ts/400)%2;g.fillStyle='#ffffff';g.fillRect(sx+2,ty-1,12,9);g.fillStyle='#2a5bd7';g.fillRect(sx+3,ty,10,6);g.fillStyle='#ffe8a0';g.fillRect(sx+4,ty+1,3,2);g.fillRect(sx+9,ty+1,3,2);g.fillStyle='#111';g.fillRect(sx+4,ty+6,2,2);g.fillRect(sx+10,ty+6,2,2)}else if(m==='duel'){g.fillStyle='#ff4d6d';g.fillRect(sx+7,my,2,6);g.fillRect(sx+5,my+4,6,1);g.fillRect(sx+7,my+6,2,2)}else{g.fillStyle='#ffd84a';g.fillRect(sx+7,my,2,5);g.fillRect(sx+7,my+6,2,2)}}}}
+  if(dg){g.fillStyle=MM.th==='sea'?`rgba(0,60,70,${.22+.06*Math.sin(ts/300)})`:MM.th==='ice'?`rgba(0,40,90,${.2+.06*Math.sin(ts/300)})`:`rgba(80,0,30,${.18+.06*Math.sin(ts/300)})`;g.fillRect(0,0,cv.width,cv.height)}
+  if(MM.snow||(dg&&MM.th==='ice'))cSnow(g,cv,ts,MM.snow?1:.5);if(dg&&MM.th==='sea')cBubbles(g,cv,ts);
+  if(CM.fx>0){g.fillStyle=MM.th==='sea'?`rgba(120,240,230,${Math.min(.85,CM.fx)})`:MM.th==='ice'?`rgba(200,240,255,${Math.min(.85,CM.fx)})`:`rgba(255,255,255,${Math.min(.85,CM.fx)})`;g.fillRect(-10,-10,cv.width+20,cv.height+20)}
   g.restore();
   if(CM.fade){const k=CM.fade.t/CM.fade.d,a=k<.5?k*2:2-k*2;g.fillStyle=`rgba(0,0,0,${Math.min(1,a*1.1)})`;g.fillRect(0,0,cv.width,cv.height)}
 }
@@ -1876,7 +1878,7 @@ function cTile(g,t,x,y,sx,sy,ts){
 // interiors; dg = the classroom has become a dungeon
 function cTileIn(g,t,x,y,sx,sy,ts,dg,th){
   const h=cHash(x,y),R=(c,a,b,w,hh)=>{g.fillStyle=c;g.fillRect(sx+a,sy+b,w,hh)};
-  if(th==='ice'&&cTileIce(g,t,x,y,sx,sy,ts,dg,R,h))return;if(th==='arc'&&cTileArc(g,t,x,y,sx,sy,ts,dg,R,h))return;
+  if(th==='ice'&&cTileIce(g,t,x,y,sx,sy,ts,dg,R,h))return;if(th==='arc'&&cTileArc(g,t,x,y,sx,sy,ts,dg,R,h))return;if(th==='sea'&&cTileSea(g,t,x,y,sx,sy,ts,dg,R,h))return;
   const floor=()=>{if(dg){R('#2a2433',0,0,16,16);R('#1d1826',0,(y%2)*8,16,1);R('#1d1826',(x%2)*8,0,1,16);if(h%5===0)R('#3a3247',(h>>3)%12+2,(h>>6)%12+2,3,1)}else{R('#b8875a',0,0,16,16);R('#a3744b',0,3,16,1);R('#a3744b',0,8,16,1);R('#a3744b',0,13,16,1);R('#a3744b',(h%4)*4,4,1,4);R('#c9976a',(h>>3)%12,10,3,1)}};
   const wallIn=()=>{if(dg){R('#1b1424',0,0,16,16);R('#120d19',0,5,16,1);R('#120d19',0,11,16,1);R('#120d19',(y%2)*8+3,0,1,5);if(x%4===2&&y===0){R('#5a3a1e',7,6,2,8);R(Math.floor(ts/120+x)%2?'#ff6a3d':'#ffd84a',6,2,4,5);R('rgba(255,106,61,.25)',2,0,12,14)}}else{R('#e9e0cf',0,0,16,16);R('#c3b79c',0,12,16,4);R('#a8987a',0,12,16,1);R('#d8cdb8',0,3,16,1)}};
   switch(t){
@@ -2501,7 +2503,7 @@ REGIONS.torts={key:'campT',name:'TORTS TUNDRA',course:'TORTS',world:'torts',maps
  finalLose:[[PM,'* Not quite. But you were reasonable about it.'],[PM,'* Warm up by the fire, study, and come back.'],[null,'* (Try different items. Talk to the professor to retake it.)']],
  retake1:[[PM,'* Still sharp. Still warm. Good.'],[null,'* You passed the fall torts final again.']],retake2:[[PM,'* Even in the spring thaw. Impressive.'],[null,'* You passed the spring torts final again.']],
  win1:got=>[[PM,'* ...'],[PM,'* That was reasonable. More than reasonable.'],[PM,'* Duty, breach, causation, damages. In that order. Every time.'],[null,'* You passed the FALL SEMESTER of TORTS.'],[PM,'* Take this. I play it at the end of every semester. You’ve earned a song.'],...got,[null,'* NEW PROFILE PICTURE UNLOCKED: TUNDRA SURVIVOR.'],[null,'* The wind picks up.'],[PM,'* Ah. Spring semester. I warned you it was a legal fiction.'],[null,'* SPRING SEMESTER has begun in the TORTS TUNDRA.'],[null,'* Everyone has new problems: products, strict liability, defamation, and worse.'],[null,'* A new 3L is waiting in the IGLOO.']],
- win2:[[PM,'* ...'],[PM,'* Two semesters on the ice. Twenty neighbors made whole.'],[PM,'* The reasonable person would be proud. I asked them.'],[null,'* You passed TORTS.'],[null,'* NEW PROFILE PICTURE UNLOCKED: TUNDRA LEGEND.'],[null,'* TORTS TUNDRA COMPLETE.'],[null,'* (CONTRACTS COAST is still being surveyed. The train is not delayed. It just doesn’t go there yet.)']],
+ win2:[[PM,'* ...'],[PM,'* Two semesters on the ice. Twenty neighbors made whole.'],[PM,'* The reasonable person would be proud. I asked them.'],[null,'* You passed TORTS.'],[null,'* NEW PROFILE PICTURE UNLOCKED: TUNDRA LEGEND.'],[null,'* TORTS TUNDRA COMPLETE.'],[null,'* (The train now runs to the CONTRACTS COAST. Ask a CONDUCTOR.)']],
  tile:(x,y,t,map)=>{
   if(map==='tundra'){
    const SIGN={'18,7':['* PIMENTEL LECTURE HALL. DUTY OF CARE IN PROGRESS.'],'38,10':['* SKI LODGE. COCOA, COUCHES, AND A DUTY TO INVITEES.'],'7,13':['* RANGER CABIN. BEWARE OF DOG.','* (The dog is very friendly. The sign is for liability.)'],'9,30':['* TUNDRA STATION. TRAINS TO CIV PRO PREFECTURE.'],'3,22':['* IGLOO VILLAGE. PLEASE KNOCK. THE DOORS ARE MADE OF SNOW.'],'23,26':['* FROZEN LAKE. SLIPPERY WHEN... ALWAYS.','* (Something glints on the far island.)'],'35,26':['* HOT SPRING. ASSUMPTION OF RISK: WARM.']};
@@ -2787,6 +2789,621 @@ REGIONS.torts.arcSum=()=>`<div class="cql"><b>${arcN()===TARC.length?'✔':'·'}
 /* neon styling for the arcade question box (injected so only game.js changes) */
 (()=>{const st=document.createElement('style');st.textContent=`.cask.arc{background:#0b0820;border:2px solid #ff4df0;box-shadow:0 0 12px rgba(255,77,240,.55),inset 0 0 18px rgba(106,214,255,.2);padding:8px}
 .cask.arc .cq small{color:#6ad6ff;text-shadow:0 0 6px #6ad6ff}.cask.arc .copt{border-color:#3a2a7a;background:#120c2e}.cask.arc .copt.on{border-color:#ffd84a;box-shadow:0 0 8px rgba(255,216,74,.6)}.cask.arc .copt .ht{color:#6ad6ff}`;document.head.appendChild(st)})();
+
+/* ================= CAMPAIGN REGION 3: CONTRACTS COAST ================= */
+/* A seaside town: boardwalk, harbor, pier, a beach behind a seawall, and a lighthouse island
+   you can only walk to at LOW TIDE. Prof. Tirrell teaches aboard the S.S. CONSIDERATION,
+   which sinks into a shipwreck for the final. Two semesters, per the syllabus:
+   fall = formation, consideration, promissory estoppel, defenses, statute of frauds;
+   spring = interpretation, parol evidence, conditions, performance, excuse, remedies, third parties. */
+(()=>{const pad=a=>{const r=a.map(x=>(x+'............').slice(0,12));while(r.length<12)r.push('............');return r.slice(0,12)};
+const add={
+conductor:['...XXXXXX...','..XXXXXXXX..','.oooooooooo.','...XXXXXX...','...XoXXoX...','...XXXXXX...','....XXXX....','..XXXXXXXX..','.XXXoXXoXXX.','.XXXXXXXXXX.','..XXXXXXXX..','..XX....XX..'],
+pelican:['...XXXX.....','..XXoXXX....','..XXXXXXXXXX','..XXXXXXXXX.','..XXXXXooXX.','...XXXooo...','..XXXXXX....','.XXXXXXXX...','XXXXXXXXXX..','.XXXXXXXX...','...X..X.....','..XX.XX.....'],
+whale:['............','............','..XXXXXXX...','.XXXXXXXXXX.','XXoXXXXXXXXX','XXXXXXXXXXXX','XooooooXXXXX','.XXXXXXXXX.X','..XXXXXXXXXX','..........X.'],
+diver:['...XXXXXX...','..XXXXXXXX..','.XXooooooXX.','.XXoXXXXoXX.','.XXooooooXX.','..XXXXXXXX..','.XXXXXXXXXX.','XXXXXXXXXXXX','XX.XXXXXX.XX','...XXXXXX...','...XX..XX...','..XXX..XXX..'],
+clam:['............','............','...XXXXXX...','..XoXXXXoX..','.XXXXXXXXXX.','XoXoXoXoXoXX','oXXXXXXXXXXo','XXXXXXXXXXXX','XoXoXoXoXoXX','.XXXXXXXXXX.','..XXXXXXXX..'],
+seal:['............','..XXXX......','.XXoXXX.....','.XXXXXXo....','.XXXXXX.....','..XXXXXX....','..XXXXXXX...','..XXXXXXXX..','...XXXXXXXX.','..X.XXXXXXXX','.XX..XXXXX.X','..........XX'],
+pirate:['..oooooooo..','.oooooooooo.','..XXXXXXXX..','..XooXXXXX..','..XooXXoXX..','..XXXXXXXX..','...XoooXX...','..XXXXXXXX..','.XXXXXXXXXX.','.X.XXXXXX.X.','...XX..X....','..XXX..o....'],
+shell:['.....X......','....XXX.....','...XoXoX....','..XXoXoXX...','.XoXoXoXoX..','.XoXoXoXoX..','XXoXoXoXoXX.','XXXXXXXXXXX.','..XXXXXXX...'],
+flag:['XXXXXXX.....','XXXXXXXX....','XXXXXXX.....','X...........','X...........','X...........','X...........','X...........','X...........','XXX.........'],
+compass:['....XXXX....','..XXooooXX..','.XooooooXoX.','.XoooooXXoX.','XooooXXXoooX','XoooXXXooooX','.XoXXoooooX.','.XoXooooooX.','..XXooooXX..','....XXXX....'],
+conch:['.......XX...','......XXXX..','....XXXooX..','..XXXXoXXX..','.XXXXoXXXX..','XXXXXXXXXX..','XoXoXXXXXXX.','.XXXXXXXXXXX','...XXXXXX..X'],
+bell:['.....XX.....','....XXXX....','...XXXXXX...','...XXXXXX...','..XXXXXXXX..','..XXXXXXXX..','.XXXXXXXXXX.','XXXXXXXXXXXX','.....oo.....'],
+lantern:['....XXXX....','.....XX.....','...XXXXXX...','...XooooX...','...XoXXoX...','...XoXXoX...','...XooooX...','...XXXXXX...','....XXXX....'],
+net:['X.X.X.X.X.X.','.X.X.X.X.X.X','X.X.X.X.X.X.','.X.X.X.X.X.X','X.X.X.X.X.X.','.X.X.X.X.X.X','X.X.X.X.X.X.','XXXXXXXXXXXX'],
+trident:['X...X...X...','X...X...X...','X...X...X...','XX..X..XX...','.XXXXXXX....','....X.......','....X.......','....X.......','....X.......','....X.......','....X.......'],
+sail1:['...XXXXXX...','..XXXXXXXX..','.oooooooooo.','............','.XXXXXXXXXX.','XXXoXXXXoXXX','XXXXXXXXXXXX','XXXXoXXoXXXX','.XXXXooXXXX.','..XXXXXXXX..','....XXXX....'],
+sail2:['XXXXXXXXXXXX','XXXXXooXXXXX','.XXXXooXXXX.','oooooooooooo','.XXXXXXXXXX.','XXXoXXXXoXXX','XXXXXXXXXXXX','XXXXoXXoXXXX','.XXXXooXXXX.','..XXXXXXXX..','....XXXX....'],
+};Object.keys(add).forEach(k=>add[k]=pad(add[k]));Object.assign(SPR,add)})();
+ICONS.push('sail1','sail2');
+Object.assign(CICON,{sail1:{name:'Deckhand (finish the fall semester on the Contracts Coast)',icon:'sail1',sem:1,reg:'k'},sail2:{name:'Admiral of Assent (finish the spring semester on the Contracts Coast)',icon:'sail2',sem:2,reg:'k'}});
+
+/* ---------- coast music ---------- */
+SONGS.coast=[
+ {title:'Boardwalk Bossa',bpm:96,swing:.12,bass:'bossa',drums:'shop',arp:'8th',lw:'keys',aw:'bell',
+  bars:[['Fmaj7'],['Dm9'],['Gm7'],['C7'],['Am7'],['Dm7'],['Gm7',8,'C7',8],['Fmaj7']],
+  mel:'A5:2 C6:2 F6:4 E6:2 C6:2 A5:4|D6:2 F6:2 A6:4 G6:2 F6:2 D6:4|Bb5:2 D6:2 G6:4 F6:2 D6:2 Bb5:4|C6:6 -:2 E6:2 G6:2 Bb6:4|A6:4 G6:2 E6:2 C6:4 E6:4|F6:2 E6:2 D6:2 A5:2 D6:4 F6:4|G6:2 F6:2 D6:2 Bb5:2 C6:2 E6:2 G6:4|F6:8 C6:4 -:4'},
+ {title:'Tide Pool Groove',bpm:98,swing:.06,bass:'rock',drums:'rock',arp:'8th',lw:'gtr',pw:'keys',aw:'keys',
+  bars:[['Dmaj9'],['Bm9'],['Gmaj7'],['A13'],['F#m7'],['Bm7'],['Em7',8,'A7',8],['Dmaj9']],
+  mel:'F#6:3 E6:1 D6:2 E6:2 F#6:4 A6:4|B6:4 A6:2 F#6:2 D6:6 -:2|G6:2 A6:2 B6:2 D7:2 C#7:4 B6:4|A6:6 -:2 E6:2 F#6:2 G6:2 A6:2|C#7:3 B6:1 A6:2 F#6:2 E6:4 C#6:4|D6:2 F#6:2 B6:4 A6:2 B6:2 D7:4|D7:2 B6:2 G6:2 F#6:2 E6:4 A6:4|F#6:8 -:2 A6:2 F#6:4'},
+];
+SONGS.shack=[
+ {title:'Clam Shack Shuffle',bpm:88,swing:.18,bass:'walk',drums:'shop',arp:'8th',lw:'keys',pw:'keys',aw:'bell',
+  bars:[['Gmaj7'],['Em7'],['Am7'],['D7'],['Bm7'],['E7'],['Am7',8,'D7',8],['Gmaj7']],
+  mel:'B5:2 D6:2 G6:3 F#6:1 E6:4 D6:4|E6:2 G6:2 B6:4 A6:2 G6:2 E6:4|C6:2 E6:2 A6:4 G6:2 E6:2 C6:4|D6:6 -:2 F#6:2 A6:2 C7:4|B6:4 A6:2 F#6:2 D6:4 F#6:4|G#6:2 E6:2 B5:2 E6:2 G#6:4 B6:4|A6:2 G6:2 E6:2 C6:2 D6:2 F#6:2 A6:4|G6:8 D6:4 -:4'},
+];
+SONGS.kduel=[
+ {title:'Breach of the Peace',bpm:158,swing:0,bass:'slap',drums:'battle',arp:'16th',lw:'p50',lw2:'p25',
+  bars:[['Cm9'],['Abmaj7'],['Fm9'],['G7#9'],['Cm9'],['Ebmaj7'],['Fm7',8,'G7b9',8],['Cm9']],
+  mel:'C6:2 Eb6:1 G6:1 C7:4 Bb6:2 G6:2 Eb6:2 D6:2|Ab6:2 G6:2 Eb6:2 C6:2 Eb6:4 Ab6:4|F6:1 G6:1 Ab6:2 C7:2 Ab6:2 G6:2 F6:2 C6:4|B5:2 D6:2 F6:2 Ab6:2 G6:4 D6:4|Eb6:1 D6:1 C6:2 G6:2 C7:4 Bb6:2 G6:2 Eb6:2|G6:2 Bb6:2 D7:4 C7:2 Bb6:2 G6:4|Ab6:2 G6:2 F6:2 C6:2 B5:2 D6:2 F6:4|C6:4 G6:4 C7:6 -:2'},
+ {title:'Consideration Groove',bpm:122,swing:.04,bass:'rock',drums:'rock',arp:'16th',lw:'gtr',pw:'keys',
+  bars:[['Gm9'],['Ebmaj9'],['Cm9'],['D7#9'],['Bbmaj7'],['Ebmaj7'],['Cm7',8,'D7',8],['Gm9']],
+  mel:'D6:2 Bb5:2 G5:2 A5:2 Bb5:4 D6:4|G6:4 F6:2 D6:2 Bb5:4 G5:4|Eb6:2 D6:2 C6:2 Bb5:2 C6:4 G6:4|F#6:6 -:2 D6:2 C6:2 A5:4|F6:2 D6:2 Bb5:2 D6:2 F6:4 A6:4|G6:3 F6:1 Eb6:2 D6:2 Bb5:4 G5:4|C6:2 Eb6:2 G6:2 Eb6:2 D6:2 F#6:2 A6:4|G6:8 D6:4 -:4'},
+];
+SONGS.wreck=[
+ {title:'Sunken Syllabus',bpm:72,swing:0,bass:'root',drums:'half',arp:'8th',lw:'bell',aw:'bell',
+  bars:[['Dm9'],['Bbmaj7'],['Gm9'],['A7b9'],['Dm9'],['Ebmaj7'],['Em7b5',8,'A7b9',8],['Dm9']],
+  mel:'A5:6 F5:2 D5:4 E5:4|F5:4 D5:2 Bb4:2 A4:8|G5:4 Bb5:2 D6:2 C6:4 Bb5:4|C#5:6 E5:2 G5:4 Bb5:4|A5:2 D6:2 F6:4 E6:4 D6:4|G5:4 Bb5:4 Eb6:6 D6:2|Bb5:4 G5:2 E5:2 C#5:4 E5:4|D5:12 -:4'},
+];
+SONGS.kboss=[
+ {title:'Final Exam: Meeting of the Minds',bpm:162,swing:0,bass:'boss',drums:'boss',arp:'16th',lw:'p50',lw2:'bell',
+  bars:[['Dm9'],['Bbmaj7'],['Gm9'],['A7b9'],['Dm9'],['Ebmaj7#11'],['Em7b5',8,'A7b9',8],['Dm9']],
+  mel:'D6:1 F6:1 A6:2 G6:2 F6:1 E6:1 D6:2 A5:2 F5:4|Bb5:2 D6:2 F6:2 A6:2 G6:4 D6:4|G5:1 Bb5:1 D6:2 G6:2 F6:2 D6:2 Bb5:2 G5:4|C#6:2 E6:2 G6:2 Bb6:4 A6:2 G6:2 E6:2|D6:1 E6:1 F6:1 A6:1 D7:4 C7:2 A6:2 F6:4|G6:2 Bb6:2 A6:2 G6:2 D6:4 Eb6:2 F6:2|E6:2 G6:2 Bb6:2 A6:2 G6:1 F6:1 E6:2 C#6:4|D6:6 A5:2 D5:4 -:4'},
+ {title:'Final Exam: Expectation Damages',bpm:162,swing:0,bass:'boss',drums:'drive',arp:'16th',lw:'gtr',
+  bars:[['Gm9'],['Ebmaj7'],['Cm9'],['D7b9'],['Gm9'],['Abmaj7#11'],['Am7b5',8,'D7b9',8],['Gm9']],
+  mel:'G5:1 Bb5:1 D6:2 C6:2 Bb5:1 A5:1 G5:2 D5:2 Bb4:4|Eb5:2 G5:2 Bb5:2 D6:2 C6:4 G5:4|C5:1 Eb5:1 G5:2 C6:2 Bb5:2 G5:2 Eb5:2 C5:4|F#5:2 A5:2 C6:2 Eb6:4 D6:2 C6:2 A5:2|G5:1 A5:1 Bb5:1 D6:1 G6:4 F6:2 D6:2 Bb5:4|C6:2 Eb6:2 D6:2 C6:2 G5:4 Ab5:2 Bb5:2|A5:2 C6:2 Eb6:2 D6:2 C6:1 Bb5:1 A5:2 F#5:4|G5:6 D5:2 G4:4 -:4'},
+];
+
+/* ---------- coast items ---------- */
+Object.assign(CITEMS,{
+ shell:{n:'MIRROR-IMAGE SHELL',s:'shell',c:'#ffb3c7',d:'The first life you lose in each topic bounces to a random opponent instead.'},
+ flag:{n:'MAILBOX FLAG',s:'flag',c:'#ff4d6d',d:'Effective on dispatch: 30% more time, and your streak starts after only 2 right answers.'},
+ pcorn:{n:'PEPPERCORN',s:'pepper',c:'#c58b5a',d:'Nominal, but sufficient: each right answer has a 1-in-4 chance to heal 1 life.'},
+ compass:{n:'BARGAIN COMPASS',s:'compass',c:'#ffd84a',d:'Start every match with +1 life and your shield already up.'},
+ conch:{n:'CONCH OF ASSURANCE',s:'conch',c:'#ffd0a8',d:'Adequate assurance: once per match, when you drop to 1 life, you bounce back to 2.'},
+ bell:{n:'TIRRELL’S SHIP BELL',s:'bell',c:'#ffd84a',d:'When your streak starts: ring! Heal 1 life and raise a shield.'},
+ lantern:{n:'PAROL LANTERN',s:'lantern',c:'#ffb347',d:'On “Name that…” questions, one wrong answer is crossed out.'},
+ net:{n:'SUBSTANTIAL PERFORMANCE NET',s:'net',c:'#c0c8d8',d:'Each time the topic changes, if you’re down to 1 life, you heal 1.'},
+ clause:{n:'LIQUIDATED DAMAGES CLAUSE',s:'scroll',c:'#e8d8a8',d:'Every time an opponent is eliminated, you heal 1 life (up to your maximum).'},
+ trident:{n:'SPECIFIC PERFORMANCE TRIDENT',s:'trident',c:'#6ad6ff',d:'When your streak starts, the opponent with the most lives loses 2.'},
+});
+// item powers: wrap the shared hooks
+{const g0=campGear;campGear=function(me,eq){g0(me,eq);const h=k=>eq.includes(k);
+  if(h('shell'))me.shell=1;if(h('flag')){me.tmul=(me.tmul||1)*1.3;me.stk=2}if(h('pcorn'))me.pcorn=1;
+  if(h('compass')){me.ward=1;me.lives++;me.maxL=Math.max(me.maxL||0,me.lives)}if(h('conch'))me.conch=1;if(h('bell'))me.bell=1;
+  if(h('lantern'))me.lantern=1;if(h('net'))me.net=1;if(h('clause')){me.clause=1;me.elimSeen=0}if(h('trident'))me.trident=1}}
+{const l0=campLost;campLost=function(p){const L=p.lives;l0(p);if(p.lives>L)return;
+  const note=t=>{G.cnote=(G.cnote?G.cnote+' ':'')+t};
+  if(isMe(p)&&p.shell&&!p.shellT&&p.alive!==false){const os=G.players.filter(o=>o.alive&&o!==p&&o.lives>0);if(os.length){p.shellT=1;p.lives++;const o=pick(os);o.lives--;o.run=0;o.streak=false;if(o.lives<=0){o.alive=false;G.elim.push(o.id)}note(`MIRROR-IMAGE SHELL: the hit bounces to ${o.n}.`)}}
+  if(isMe(p)&&p.conch&&!p.conchUsed&&p.lives===1){p.conchUsed=1;p.lives=2;note('CONCH OF ASSURANCE: you hear the sea say “you’ll be fine.” Back to 2 lives.')}}}
+{const s0=campStreak;campStreak=function(p){s0(p);if(!isMe(p))return;const notes=[];
+  if(p.bell){if(p.lives<p.maxL)p.lives++;p.ward=1;notes.push('SHIP BELL: ding! +1 life and a shield.')}
+  if(p.trident){const os=G.players.filter(o=>o.alive&&o!==p);if(os.length){const o=os.reduce((a,b)=>b.lives>a.lives?b:a);o.lives-=2;o.run=0;o.streak=false;if(o.lives<=0){o.lives=0;o.alive=false;G.elim.push(o.id)}notes.push(`SPECIFIC PERFORMANCE TRIDENT: ${o.n} loses 2 lives.`)}}
+  if(notes.length)G.cnote=(G.cnote?G.cnote+' ':'')+notes.join(' ')}}
+{const t0=campTopic;campTopic=function(){t0();const me=G.players.find(isMe);if(!me)return;me.shellT=0;
+  if(me.net&&me.alive&&me.lives===1){me.lives++;say('SUBSTANTIAL PERFORMANCE NET: close enough counts. +1 life.','good')}}}
+{const u0=campTurn;campTurn=function(p){if(G.q)u0(p);if(!isMe(p))return;const q=G.q;
+  if(q&&p.lantern&&/^Name that/.test(q.kind||'')&&q.lit!==G.turnId){const wr=q.opts.map((o,i)=>i).filter(i=>!q.opts[i].ok&&!q.elim.includes(i));if(wr.length>1){q.elim.push(pick(wr));q.lit=G.turnId}}
+  if(p.clause){const n=G.elim.length,k=n-(p.elimSeen||0);p.elimSeen=n;if(k>0&&p.lives<p.maxL){p.lives=Math.min(p.maxL,p.lives+k);say('LIQUIDATED DAMAGES CLAUSE: you collect. +'+k+' life.','good')}}}}
+{const r0=campRight;campRight=function(p){r0(p);if(isMe(p)&&p.pcorn&&p.lives<p.maxL&&Math.random()<.25){p.lives++;say('PEPPERCORN: nominal, but sufficient. +1 life.','good')}}}
+
+/* ---------- tide ---------- */
+const cTideLow=()=>(performance.now()%24000)<14000;
+
+/* ---------- the coast map (46x36) ---------- */
+const KCOAST=(()=>{const W=46,H=36,m=Array.from({length:H},()=>Array(W).fill('g'));
+ const f=(x0,y0,x1,y1,c)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)m[y][x]=c},s=(x,y,c)=>{m[y][x]=c};
+ f(34,0,45,35,'~');f(0,31,45,35,'~');f(0,0,33,0,'C');f(0,0,0,30,'C');
+ // train station (northwest): tracks, platform, a big gray station house
+ f(1,1,2,18,'T');f(3,3,4,15,'P');f(6,1,11,2,'G');f(6,3,11,3,'W');s(7,3,'w');s(10,3,'w');s(5,9,'S');s(5,5,'f');s(5,13,'f');
+ // boardwalk spine
+ f(5,9,30,9,'=');f(20,4,21,18,'=');f(5,9,5,9,'S');s(5,9,'=');s(5,8,'S');
+ // Clam Shack diner
+ f(13,2,18,3,'R');f(13,4,18,5,'W');s(14,4,'w');s(17,4,'w');s(16,5,'D');f(16,6,16,8,'=');s(12,6,'S');
+ // Boardwalk Bazaar
+ f(23,2,29,3,'Y');f(23,4,29,5,'W');s(24,4,'w');s(28,4,'w');s(26,5,'D');f(26,6,26,8,'=');s(30,6,'S');
+ // post box
+ s(31,8,'m');
+ // plaza
+ f(15,11,26,16,'=');[[16,12],[25,12],[16,15],[25,15]].forEach(([x,y])=>s(x,y,'f'));f(19,13,22,14,'F');s(15,11,'B');s(26,16,'B');
+ // pier and the S.S. CONSIDERATION
+ f(22,13,33,14,'=');f(31,13,43,14,'#');f(35,10,43,12,'H');f(38,7,39,9,'M');s(39,12,'D');s(32,12,'S');s(43,13,'c');s(43,14,'c');
+ // west neighborhood
+ f(3,17,9,17,'h');s(7,11,'p');s(12,16,'p');s(9,13,'F');s(10,13,'F');f(6,15,8,15,'F');s(30,11,'p');s(32,17,'p');s(28,17,'B');s(13,10,'f');s(28,10,'f');
+ // the seawall, with one stair down to the beach (Sal the seal sits on it)
+ f(1,19,33,19,'C');s(12,19,'=');s(11,18,'S');
+ // beach
+ f(1,20,33,30,'.');f(1,20,33,20,',');
+ [[3,21],[33,21],[1,25]].forEach(([x,y])=>s(x,y,'p'));
+ [[6,22],[22,23],[11,28],[29,24]].forEach(([x,y])=>s(x,y,'u'));
+ f(6,25,9,25,'n');[[4,29],[16,29],[24,30],[31,29]].forEach(([x,y])=>s(x,y,'o'));[[2,28],[20,27],[32,26],[14,25]].forEach(([x,y])=>s(x,y,'r'));
+ [[9,21],[18,22],[25,21],[4,24],[27,26],[13,30],[19,30],[8,30]].forEach(([x,y])=>s(x,y,','));
+ s(28,29,'q');s(30,21,'J');s(32,24,'S');
+ // the sandbar (low tide only) and the lighthouse island
+ f(34,26,36,27,'b');f(37,21,43,29,'.');f(39,20,40,23,'L');s(39,19,'l');s(40,19,'l');s(39,24,'D');s(40,24,'L');
+ [[37,21],[43,21],[37,29],[43,29]].forEach(([x,y])=>s(x,y,'r'));s(42,28,'*');s(38,28,',');s(41,22,',');s(37,25,'p');
+ return m})();
+const KWALK='.,:=#Pgb';
+const KMAPS={
+ coast:{kind:'coast',t:KCOAST,mus:'coast',name:'CONTRACTS COAST',walk:KWALK,
+  wf:(t)=>{if(t==='b'){if(cTideLow())return true;const c=cS(),T=cMapT();return T[c.y]&&T[c.y][c.x]==='b'}return KWALK.includes(t)},
+  train:{x:1,y:4,dir:'v',cars:3}},
+ diner:{kind:'in',mus:'shack',name:'THE CLAM SHACK',door:[[16,5]],t:grid([
+  'KKKKQKKKKQKKKK',
+  'KkkkkkkkkkkkkK',
+  'KVVkkkkkCCCCkK',
+  'KyykkkkkkkkkkK',
+  'KkkkkkrrkkkkkK',
+  'KVVkkkrrkkkVVK',
+  'KyykkkrrkkkyyK',
+  'KzkkkkkkkkkkzK',
+  'KKKKKKXKKKKKKK'])},
+ bazaar:{kind:'in',mus:'shack',name:'THE BOARDWALK BAZAAR',door:[[26,5]],t:grid([
+  'KKKQKKKKKKQKKK',
+  'KqqkkkkkkkqqqK',
+  'KkkkkkkkkkkkkK',
+  'KCCCCkkkkkvvkK',
+  'KkkkkkkkkkkkkK',
+  'KkvvkkrrkkkkkK',
+  'KkkkkkrrkkkzkK',
+  'KzkkkkrrkkkkkK',
+  'KKKKKKXKKKKKKK'])},
+ light:{kind:'in',th:'sea',mus:'shack',name:'THE LIGHTHOUSE',door:[[39,24]],t:grid([
+  'KKKKOKKKKK',
+  'KkkkkkkkvK',
+  'KkqqkkkkkK',
+  'KkkkkkkkkK',
+  'KkkkrrkkkK',
+  'KzkkrrkkzK',
+  'KkkkkkkkkK',
+  'KKKKXKKKKK'])},
+ ship:{kind:'in',th:'sea',mus:'shack',name:'S.S. CONSIDERATION (PROF. TIRRELL’S CLASSROOM)',door:[[39,12]],t:grid([
+  'KKKeeeeeeeeeeKKK',
+  'KkkkkkkjkkkkkkkK',
+  'KkkkkkkkkkkkkkkK',
+  'KkddkddkkddkddkK',
+  'KkkkkkkkkkkkkkkK',
+  'KkddkddkkddkddkK',
+  'KkkkkkkkkkkkkkkK',
+  'OzkkkkkkkkkkkkzO',
+  'KkkkkkkkkkkkkkkK',
+  'KkkkkkkkkkkkkkkK',
+  'KKKKKKKXXKKKKKKK'])},
+};
+
+/* ---------- townsfolk ---------- */
+const KNPC=[
+ {id:'kguide',n:'THE PEPPERCORN',s:'pepper',c:'#c58b5a',map:'coast',x:22,y:12,v:640,guide:1},
+ {id:'kcond',n:'CONDUCTOR CASEY',s:'conductor',c:'#2a5bd7',map:'coast',x:4,y:8,v:260,train:1},
+ {id:'kcrab',n:'CAPTAIN CLAWSON',s:'crab',c:'#ff6a3d',map:'coast',x:8,y:27,v:520,route:[[6,27],[10,27]],spd:420,pause:1500},
+ {id:'kgull',n:'GULLIVER',s:'bird',c:'#f4f4f4',map:'coast',x:18,y:11,v:880,wander:[15,10,26,16],spd:260},
+ {id:'kpel',n:'POSTMASTER PELICAN',s:'pelican',c:'#f4e8c8',map:'coast',x:31,y:9,v:300},
+ {id:'kmerch',n:'MERCHANT MARLA',s:'chef',c:'#ffb3c7',map:'bazaar',x:3,y:2,v:470},
+ {id:'kwhale',n:'WALLACE',s:'whale',c:'#5a7ab8',map:'coast',x:35,y:15,v:110,swim:1},
+ {id:'kdiver',n:'DEEP-SEA DIANE',s:'diver',c:'#ffb347',map:'coast',x:42,y:14,v:360},
+ {id:'kclem',n:'CLEM',s:'clam',c:'#c8a8e0',map:'diner',x:10,y:1,v:200},
+ {id:'kkeep',n:'KEEPER LOUISE',s:'person',c:'#c0392b',map:'light',x:2,y:1,v:420},
+ {id:'kseal',n:'SAL',s:'seal',c:'#8a9ab0',map:'coast',x:12,y:19,v:160},
+ {id:'kpirate',n:'PEG-LEG PETE',s:'pirate',c:'#d0a070',map:'coast',x:27,y:28,v:180},
+ {id:'klife',n:'LIFEGUARD LEO',s:'kid3',c:'#ff4d6d',map:'coast',x:30,y:22,v:520},
+ {id:'kkid',n:'A SANDCASTLE KID',s:'kid1',c:'#ffd84a',map:'coast',x:4,y:22,v:700,idle:[['* this is my sandcastle. it has a moat.','* the moat is an easement. the crab has a right of way.'],['* i offered my sister a shovel for her bucket.','* she said "deal." we shook. it’s binding. i checked.']]},
+ {id:'ktour',n:'A TOURIST',s:'person',c:'#5ee08f',map:'coast',x:10,y:9,v:380,route:[[8,9],[18,9]],spd:300,pause:1200,idle:[['* I bought a timeshare here. Read the contract? No.','* Is that bad? Don’t answer.'],['* The menu says MARKET PRICE. I asked what the market was.','* They said “the sea.” Very definite. Very certain.']]},
+ {id:'kfish',n:'AN OLD FISHERMAN',s:'person',c:'#7a8a9a',map:'coast',x:33,y:13,v:200,idle:[['* Fish don’t sign contracts.','* That’s why I use a net. A net is a requirements contract.'],['* Tide’s out from time to time. You can walk to the lighthouse then.','* Wait too long, and you’re swimming.']]},
+ {id:'k1',n:'SANDY, A 1L',s:'kid1',c:'#ffe0a0',map:'coast',x:17,y:23,v:600,stu:'k1'},
+ {id:'k2',n:'REED, A 2L',s:'kid2',c:'#6ad6ff',map:'coast',x:13,y:14,v:270,stu:'k2'},
+ {id:'k3',n:'MARINA, A 3L',s:'kid3',c:'#5ee0c0',map:'bazaar',x:10,y:5,v:420,stu:'k3'},
+ {id:'k4',n:'BARNABY, A 3L',s:'kid4',c:'#c58bff',map:'light',x:7,y:3,v:330,stu:'k4',sem:2},
+ {id:'tirrell',n:'PROF. TIRRELL',s:'tirrell',c:'',map:'ship',x:8,y:1,v:300},
+];
+KNPC.forEach(n=>CNPCBY[n.id]=n);
+CNPCBY.klife.talk=n=>{if(cHas('conch'))return campSay([[n.id,'* Swim between the flags. Read between the lines.'],[n.id,'* Same advice, really.']]);
+  const done=KQ1.filter(q=>(cS().qs[q.id]||0)>=3).length;
+  if(done>=3||SEM()===2)return campSay([[n.id,'* Hey! You’re the one making everyone whole around here.'],[n.id,'* I found this conch on my watch. Hold it to your ear. It says you’re going to be fine.'],...cGive('conch')]);
+  return campSay([[n.id,'* LIFEGUARD LEO. On duty. Always on duty. It’s a pre-existing duty.'],[n.id,'* Help a few folks around town, and I’ll have something for you.'],[null,`* (You have helped ${done}.)`]])};
+
+/* ---------- students ---------- */
+const kLines={
+ k1:{right:['yes!! accepted!','offer, acceptance, me!','i knew that one!'],wrong:['oh no. a counteroffer.','that was in the reading...','my sandcastle feels this.'],life:['eep!','ow. consideration.'],streak:['three! effective on dispatch!'],elim:['i’ll be building sandcastles.']},
+ k2:{right:['Stroke!','Clean catch.','As briefed.'],wrong:['Crab.','Caught a crab. Rowing term.','Bad finish.'],life:['Ugh.','Lost a seat.'],streak:['Three. Power ten!'],elim:['Back to the boathouse.']},
+ k3:{right:['Sufficient.','Bargained for.','Next.'],wrong:['Hm. Inadequate.','A rare miss.','Noted.'],life:['Fine.','Mitigating.'],streak:['Three. Expectation met.'],elim:['I’ll be at the helm.']},
+ k4:{right:['Specifically performed.','As the admiralty court held.','Sufficient.'],wrong:['Ah. A breach.','My fault. Partial.','Excused, surely.'],life:['Damages noted.','Ouch. Foreseeable.'],streak:['Three. Time is of the essence.'],elim:['I’ll be in the lighthouse, rotating.']},
+};
+const KSTU={
+ k1:{n:'SANDY',s:'kid1',c:'#ffe0a0',acc:.62,spd:.95,lives:3,item:'shell',label:'DUEL · SANDY THE 1L',topics:['form','cons'],
+  pre:[['k1','* h-hi! i’m SANDY. 1L. i built a sandcastle out of my outline.'],['k1','* it collapsed. like my understanding of the mailbox rule.'],['k1','* d-duel? i accept! (effective on dispatch!)']],
+  win:[['k1','* wow. you’re offer-ly good at this.'],['k1','* take my MIRROR-IMAGE SHELL. it bounces things back. like a counteroffer.']],
+  lose:[['k1','* i won?? i’m telling my whole study group!!']],after:[['k1','* i rebuilt the sandcastle. this time with consideration.']]},
+ k2:{n:'REED',s:'kid2',c:'#6ad6ff',acc:.76,spd:1.25,lives:3,item:'flag',label:'DUEL · REED THE 2L',topics:['form','cons','ucc'],
+  pre:[['k2','* REED. 2L. Rowing team. Law review. I sleep four hours.'],['k2','* I accept your challenge. By rowing over here. Performance is acceptance.']],
+  win:[['k2','* Fine. You out-rowed me.'],['k2','* Take my MAILBOX FLAG. Raise it, and your answers count the moment you send them.']],
+  lose:[['k2','* As expected. Back to the boathouse.']],after:[['k2','* I’m outlining on a rowing machine. Don’t ask.']]},
+ k3:{n:'MARINA',s:'kid3',c:'#5ee0c0',acc:.87,spd:1.25,lives:3,item:'pcorn',label:'DUEL · MARINA THE 3L',topics:['sof','cons','form','ucc'],
+  pre:[['k3','* Marina. 3L. I clerked for an admiralty judge. I know what a peppercorn is worth.'],['k3','* Exactly enough.'],['k3','* Let’s see what you’re worth.']],
+  win:[['k3','* Adequate. More than adequate.'],['k3','* Take my PEPPERCORN. Small. Sufficient. Like all good consideration.']],
+  lose:[['k3','* Bargained for. Received.']],after:[['k3','* I’m sailing to the bar exam. That’s not how it works. I’m doing it anyway.']]},
+};
+const KSTU2={
+ k1:{n:'SANDY',s:'kid1',c:'#ffe0a0',acc:.73,spd:1.05,lives:3,item:'lantern',label:'SPRING DUEL · SANDY THE 1L',topics:['pe','perf'],
+  pre:[['k1','* spring! i read the WHOLE contract this time. even the merger clause!'],['k1','* rematch? it’s a complete integration of my feelings.']],
+  win:[['k1','* you’re so good at interpretation.'],['k1','* take my PAROL LANTERN. it shines a light on what the words really mean.']],
+  lose:[['k1','* i won! the four corners were on my side!']],after:[['k1','* i’m reading Frigaliment for fun. what IS a chicken?']]},
+ k2:{n:'REED',s:'kid2',c:'#6ad6ff',acc:.83,spd:1.35,lives:3,item:'net',label:'SPRING DUEL · REED THE 2L',topics:['perf','rem','ucc'],
+  pre:[['k2','* REED. Spring. I substantially performed my whole fall semester.'],['k2','* Rematch. Strict compliance, please.']],
+  win:[['k2','* Substantial performance. By you. Ugh.'],['k2','* Take my SUBSTANTIAL PERFORMANCE NET. It catches you before you hit bottom.']],
+  lose:[['k2','* Perfect tender. Accepted.']],after:[['k2','* My firm interview is on a boat. I’m rowing there.']]},
+ k3:{n:'MARINA',s:'kid3',c:'#5ee0c0',acc:.9,spd:1.3,lives:3,item:'clause',label:'SPRING DUEL · MARINA THE 3L',topics:['rem','pe','sof','perf'],
+  pre:[['k3','* Last semester. Last duel. Liquidated, if you will.'],['k3','* Let’s settle this.']],
+  win:[['k3','* Reasonable in light of the anticipated harm.'],['k3','* Take my LIQUIDATED DAMAGES CLAUSE. Every time someone falls, you collect.']],
+  lose:[['k3','* Expectation damages. I expected this.']],after:[['k3','* I passed the bar. Emotionally.']]},
+ k4:{n:'BARNABY',s:'kid4',c:'#c58bff',acc:.92,spd:1.45,lives:3,item:'trident',label:'DUEL · BARNABY THE 3L',topics:null,
+  pre:[['k4','* BARNABY. 3L. Admiralty enthusiast. I own a boat. The boat owns me.'],['k4','* I hear you’ve been protecting everyone’s expectation interest around here.'],['k4','* Let’s see if you can specifically perform.']],
+  win:[['k4','* Remarkable. A court would order more of you.'],['k4','* Take my SPECIFIC PERFORMANCE TRIDENT. When money isn’t enough, poke.']],
+  lose:[['k4','* Damages are an adequate remedy. For me.']],after:[['k4','* This lighthouse has the best study spot. It rotates.']]},
+};
+Object.entries(kLines).forEach(([k,L])=>{if(KSTU[k])Object.assign(KSTU[k],L);Object.assign(KSTU2[k],L)});
+
+/* ---------- fall questlines: formation, consideration, promissory estoppel, defenses, statute of frauds ---------- */
+const KQ1=[
+{id:'kcrab',name:'The Shell Game',steps:[
+ {npc:'kcrab',pre:['* ahoy! i’m CAPTAIN CLAWSON. i’ve outgrown my shell.','* last night at the clam shack, i joked, “i’d sell this shell for a nickel!”','* a hermit crab handed me a nickel. everyone was laughing. even him. do i owe him my shell?'],
+  q:['Clawson jokingly offers to sell his shell for a nickel, and everyone, including the buyer, knows it’s a joke. Contract?','No, a reasonable person would see a jest','Yes, an offer was made and accepted','Yes, his secret intent to joke doesn’t matter at all','Yes, a nickel is valid consideration','Objective theory: what counts is how a reasonable person in the buyer’s position would read the words. A known joke isn’t an offer. (In Lucy v. Zehmer, the “joke” defense failed because the deal looked serious.)'],
+  ok:['* phew. the shell stays mine. for now.'],no:['* hmm. that doesn’t feel right. try again later?']},
+ {npc:'kcrab',pre:['* then i put an ad in the paper: “SEASHELLS, $5 EACH. SEE STORE.”','* a gull says my ad was an OFFER, he accepted, and i owe him 400 shells. do i?'],
+  q:['A newspaper ad lists shells at “$5 each.” A reader “accepts” for 400 of them. Is the ad an offer?','No, ads are usually invitations to deal','Yes, any ad with a price is an offer','Yes, the gull accepted in writing','Only if the shells are actually in stock','Ads are generally invitations to make offers (Leonard v. PepsiCo), unless they are clear, definite, and leave nothing open, like “first come, first served.”'],
+  ok:['* good. i only have 12 shells. one is a bottle cap.'],no:['* 400 shells?! that can’t be right.']},
+ {npc:'kcrab',pre:['* last one. a buyer asked by telegram: “lowest price for your shell?”','* i replied: “lowest price, $900.” he replied: “i accept!” is that a deal?'],
+  q:['A buyer asks the lowest price; the seller replies “lowest price, $900”; the buyer says “I accept.” Contract?','No, a price quote isn’t an offer','Yes, the buyer accepted the stated price','Yes, the reply was a firm offer','Only if they are both merchants','Harvey v. Facey: stating a lowest price in answer to a question gives information. It isn’t an offer.'],
+  ok:['* no deal! i’m keeping the shell. i’ll grow into it.'],no:['* hmm. i didn’t think i was selling anything.']}],
+ after:['* i got a new shell. it’s a teacup. it’s very roomy.']},
+{id:'kgull',name:'Acceptance by Flight',steps:[
+ {npc:'kgull',pre:['* SQUAWK! the fish market posted: “$50 to whoever returns our lost anchor.”','* i dove all day and brought it back! but i never said “i accept.” do i get paid?'],
+  q:['A reward is offered for returning a lost anchor. The gull returns it without first promising anything. Contract?','Yes, performance accepts a unilateral offer','No, he had to promise to search before diving','No, acceptance must be in writing','Only if he told them first','A unilateral offer invites acceptance by performance. Completing the act accepts it.'],
+  ok:['* SQUAWK! fifty dollars of fries!'],no:['* squawk? no, i’m pretty sure i earned it.']},
+ {npc:'kgull',pre:['* next: they offered $100 to fly a letter to the island. i was halfway there...','* and they shouted “OFFER REVOKED!” can they DO that?'],
+  q:['The offeree has begun performing a unilateral offer when the offeror tries to revoke. Under Restatement §45:','An option forms; the offer can’t be revoked','The revocation works, since nothing was finished','The offeree must be paid in full now','The offer becomes a bilateral contract','Beginning the invited performance creates an option contract. The offeror can’t revoke while the offeree finishes.'],
+  ok:['* i finished. they paid. i ate the envelope. by accident.'],no:['* squawk. that seems unfair to birds.']},
+ {npc:'kgull',pre:['* last: an old gull wrote, “care for me till i pass, and my nest is yours.”','* i wrote back, “i will!” and started caring. he passed before i finished. was there a contract?'],
+  q:['An offer is unclear whether it invites a promise or performance. The offeree promises and begins performing. Under Davis v. Jacoby and §32:','The promise accepted; a contract formed','Only full performance could accept','No contract, since the offeror died first','The offer lapsed when performance began','When in doubt, an offeree may accept by promising or by performing. Here the promise formed a bilateral contract before the death.'],
+  ok:['* i’ll keep the nest tidy. he’d have wanted that.'],no:['* squawk... i really did promise.']}],
+ after:['* i’m a professional finder now. mostly i find fries.']},
+{id:'kpel',name:'Return to Sender',steps:[
+ {npc:'kpel',pre:['* POSTMASTER PELICAN. i see everything that’s mailed.','* tuesday, a seller mailed an offer. wednesday, the buyer MAILED an acceptance.','* thursday, before it arrived, the seller mailed a revocation. who wins?'],
+  q:['The offeree mails an acceptance Wednesday; the offeror mails a revocation Thursday; both arrive Friday. Contract?','Yes, acceptance was effective on dispatch','No, revocation was sent before acceptance arrived','No, they arrived at the same time','Only if the offer said so','Mailbox rule: an acceptance is effective when sent. A revocation is effective only when received (§§63, 42).'],
+  ok:['* correct. the mail is sacred. like a bill of lading.'],no:['* that’s not how my mailbox works.']},
+ {npc:'kpel',pre:['* this one: an offer said “you have until friday.” on wednesday, the buyer wrote, “would you take less?”','* the seller said no. can the buyer still accept on thursday?'],
+  q:['An offeree asks, “Would you take less?” The offeror says no. Can the offeree still accept before the deadline?','Yes, a mere inquiry isn’t a counteroffer','No, the inquiry was a counteroffer','No, any response at all rejects the offer','Only if the offeror agrees again','An inquiry or request about terms doesn’t reject the offer. A counteroffer would (§39).'],
+  ok:['* exactly. asking isn’t rejecting. i ask for fish all the time.'],no:['* hm. i don’t think a question kills an offer.']},
+ {npc:'kpel',pre:['* last. a seller offered his boat, then sold it to someone else.','* the buyer heard about the sale from a reliable friend, then tried to accept. too late?'],
+  q:['Before accepting, the offeree reliably learns the offeror sold the item to someone else. Can she still accept?','No, that’s an indirect revocation','Yes, revocation must come from the offeror','Yes, the offer had no deadline','Only if she accepts in writing','Dickinson v. Dodds and §43: reliable information that the offeror took definite inconsistent action revokes the offer.'],
+  ok:['* right. word gets around. especially on a beach.'],no:['* hmm. i think she heard it loud and clear.']}],
+ after:['* the mail always goes through. eventually. once, a postcard took six years.']},
+{id:'kmerch',name:'Merchant’s Rules',steps:[
+ {npc:'kmerch',pre:['* welcome to the bazaar! i’m MARLA. i sell everything. i’m a merchant.','* i signed a note: “i’ll hold this price on 100 beach chairs for 30 days.” nobody paid me for that.','* on day 10, chair prices went up. can i take it back?'],
+  q:['A merchant signs a written promise to hold an offer open for 30 days, with no consideration. Can she revoke on day 10?','No, it’s a firm offer under UCC 2-205','Yes, there was no consideration','Yes, oral or written, offers are revocable','Only if prices rose a lot','A merchant’s signed written assurance is irrevocable without consideration for the stated time, up to three months.'],
+  ok:['* fine. a deal’s a deal. a firm one.'],no:['* oh? i was hoping you’d say that. but i don’t think it’s right.']},
+ {npc:'kmerch',pre:['* a buyer ordered 50 BLUE umbrellas for prompt shipment.','* i only had RED, so i shipped red. i didn’t say anything. did i accept?'],
+  q:['A buyer orders blue umbrellas for prompt shipment. The seller ships red ones with no note. Under UCC 2-206:','Shipping accepts and also breaches','No contract, because the goods don’t match','A counteroffer the buyer can take','A valid accommodation shipment','Shipping nonconforming goods is both an acceptance and a breach, unless the seller says it’s only an accommodation.'],
+  ok:['* oops. i’ll call them. and send blue ones.'],no:['* hmm. i don’t think silence saves me.']},
+ {npc:'kmerch',pre:['* last: the buyer’s order form said “net 30.” my acceptance form added “late fees: 1.5% a month.”','* we’re both merchants. nobody objected. is the late fee in?'],
+  q:['Between merchants, an acceptance adds a 1.5% late-fee term. The offer didn’t limit acceptance, and no one objects. Under 2-207(2):','It becomes part of the contract','It’s only a proposal that drops out','The whole acceptance fails','It knocks out the offer’s terms','Between merchants, additional terms become part of the contract unless the offer limits acceptance, they materially alter it, or there’s timely objection. Courts usually treat a reasonable late-payment interest term as no material alteration.'],
+  ok:['* the battle of the forms! i won! with a form!'],no:['* hm. that’s not how the battle goes.']}],
+ after:['* business is booming. i have a form for everything. even for forms.']},
+{id:'kwhale',name:'A Whale of a Bargain',steps:[
+ {npc:'kwhale',pre:['* hrrooo. i am WALLACE. old whale. rich whale.','* i told my nephew, “don’t swim past the reef until you’re 21, and i’ll give you 5,000 pearls.”','* he obeyed. it cost me nothing. is my promise binding?'],
+  q:['An uncle promises money if his nephew gives up things he has a legal right to do until 21. He complies. Consideration?','Yes, giving up a legal right is consideration','No, the uncle got no benefit','No, it was really just a conditional gift promise','Only if the nephew was harmed','Hamer v. Sidway: forbearance from a legal right is consideration, even if the promisor gains nothing.'],
+  ok:['* hrrooo. i will pay. he earned it. he was very bored.'],no:['* hrrooo. that seems wrong.']},
+ {npc:'kwhale',pre:['* next. i sold an old pearl worth 1,000 for just 1 pearl. a terrible deal!','* can i undo it because the price was unfair?'],
+  q:['A seller makes a real, bargained-for exchange, but the price is far below value. Is consideration lacking?','No, courts don’t judge adequacy','Yes, the price is grossly inadequate','Yes, nominal prices never count','Only if a court finds it unfair','If there is a real bargain, courts don’t weigh the adequacy of consideration (§79). A sham, merely recited consideration is different.'],
+  ok:['* hrrooo. lesson learned. i’ll haggle next time.'],no:['* hrrooo. i wish.']},
+ {npc:'kwhale',pre:['* last. a sailor saved my life years ago and was badly hurt doing it.','* afterward, i promised him 10 pearls a month for life. i paid for years. now my heirs want to stop.'],
+  q:['After someone saved his life at great cost, the promisor promised to pay him. Is the promise enforceable?','Likely yes, under the material benefit rule','No, past consideration is never enough to bind','No, it’s a purely moral obligation','Only if the rescuer asked for pay','Webb v. McGowin and §86: a promise made in recognition of a material benefit already received can bind to prevent injustice. (Mills v. Wyman came out the other way.)'],
+  ok:['* hrrooo. good. the sailor keeps his pearls.'],no:['* hrrooo... but he saved me.']}],
+ after:['* hrrooo. the pearls keep flowing. so does the ocean.']},
+{id:'kdiver',name:'Deep-Sea Duties',steps:[
+ {npc:'kdiver',pre:['* DEEP-SEA DIANE, salvage diver. i hired a crew to dive a wreck for 100 coins.','* halfway out they said, “pay 200 or we quit.” i agreed, out at sea. must i pay 200?'],
+  q:['A crew already bound to work for 100 demands 200 mid-voyage, with no new circumstances. Is the promise of 200 enforceable?','No, they had a pre-existing duty','Yes, the captain agreed to it','Yes, any later modification is binding','Only if 200 was a fair price','Alaska Packers: promising what you already owe isn’t consideration. (Under §89, a fair modification prompted by unanticipated circumstances can bind.)'],
+  ok:['* 100 it is. they’re still mad. they’re also still diving.'],no:['* hmm. that feels like a hold-up.']},
+ {npc:'kdiver',pre:['* next: i sell diving helmets. after the factory flooded, a buyer and i agreed in good faith to raise the price.','* no new consideration. is the price change binding?'],
+  q:['Parties to a sale of goods agree in good faith to raise the price, with no new consideration. Binding?','Yes, under UCC 2-209(1)','No, there’s no new consideration','No, only if it’s in writing','Only if the buyer gets something new','UCC 2-209(1): a good-faith modification of a contract for goods needs no consideration.'],
+  ok:['* great. the factory is drying out. slowly.'],no:['* hm. goods are different, i think.']},
+ {npc:'kdiver',pre:['* last. a buyer promised to buy “as many helmets as i feel like, if any.”','* is that a real promise?'],
+  q:['A buyer promises to buy “as many helmets as I feel like, if any.” Is that consideration?','No, the promise is illusory','Yes, any promise is consideration','Yes, it’s a requirements contract','Only if he buys at least one','A promise that leaves performance entirely to the promisor’s whim is illusory. Compare a real requirements contract (UCC 2-306) or the implied best efforts in Wood v. Lucy.'],
+  ok:['* illusory! like the mermaid i saw. it was a manatee.'],no:['* hm. he could buy zero.']}],
+ after:['* found a chest down there. full of old outlines. soggy ones.']},
+{id:'kclem',name:'The Clam Shack Promise',steps:[
+ {npc:'kclem',pre:['* clem. clam. i run the clam shack. welcome.','* i told my niece, “you don’t need to work. i’ll pay you $500 a week.” so she quit her job.','* then i changed my mind. no consideration, right? i’m off the hook?'],
+  q:['A promisor should reasonably expect the promisee to quit her job in reliance, and she does. No consideration. Can she enforce?','Yes, under promissory estoppel','No, a gift promise is unenforceable','No, quitting isn’t consideration','Only if the promise was written','§90: a promise that foreseeably induces reliance binds if injustice can be avoided only by enforcing it (Ricketts v. Scothorn).'],
+  ok:['* ...fair. i’ll keep paying. she makes great chowder anyway.'],no:['* ...she did quit her job, though.']},
+ {npc:'kclem',pre:['* i’m bidding to build a new pier. a subcontractor bid $10k for the pilings.','* i used his number in my bid and won. now he says, “oops, it’s $20k.” can he withdraw?'],
+  q:['A general contractor relies on a sub’s bid in its own winning bid. The sub tries to withdraw. Under Drennan v. Star Paving:','Reliance makes the bid irrevocable','The sub may withdraw before acceptance','Bids are never offers','Only a signed bid binds','The general contractor’s reasonable reliance makes the sub’s offer irrevocable for a reasonable time (§87(2)).'],
+  ok:['* good. pilings at $10k. the pier will be sturdy. and cheap.'],no:['* ...i did rely on it, though.']},
+ {npc:'kclem',pre:['* last: i pledged $1,000 to the aquarium. they haven’t spent a cent of it yet.','* can they hold me to it without proving they relied on it?'],
+  q:['A charitable pledge, with no reliance shown. Under Restatement §90(2):','It can bind without proof of reliance','It never binds without reliance','It binds only if the charity changed its position','It binds only if written and sealed','§90(2): charitable subscriptions bind without proof that the promise induced action or forbearance.'],
+  ok:['* ok. the octopus gets a new tank. it’s named after me now.'],no:['* ...charities are special, i think.']}],
+ after:['* the chowder is free for promisees. reasonable reliance only.']},
+{id:'kkeep',name:'Lighthouse Lies',steps:[
+ {npc:'kkeep',pre:['* KEEPER LOUISE. this lighthouse is my life.','* a man sold me a “working” lamp. he KNEW it was broken. he said it was “good as new.”','* can i get out of the deal?'],
+  q:['A seller knowingly lies that a lamp works, and the buyer justifiably relies. The buyer may:','Avoid the contract for fraud','Do nothing; buyer beware','Avoid only if the lie was in writing','Sue only in battery','A fraudulent or material misrepresentation that induces justified reliance makes the contract voidable (§§162-164).'],
+  ok:['* good. i’m returning it. it’s heavy. i’ll roll it.'],no:['* hmm. he LIED, though.']},
+ {npc:'kkeep',pre:['* this one’s harder. i sold my cottage. i knew the basement floods.','* i didn’t SAY anything. i just... didn’t mention it. is silence ok?'],
+  q:['A seller knows of a hidden flooding problem the buyer couldn’t discover, and stays silent. Under §161:','Silence can count as an assertion','Silence is never misrepresentation','Only spoken lies count','Only if the buyer asked','Nondisclosure counts as an assertion when disclosure would correct a basic mistake and silence breaches good faith and fair dealing.'],
+  ok:['* oh dear. i’ll call the buyer. and bring towels.'],no:['* ...i was hoping you’d say that. but no.']},
+ {npc:'kkeep',pre:['* last. i sold an old buoy for scrap. we both thought it was junk.','* turns out it holds a priceless antique lens. we were both wrong. can i undo it?'],
+  q:['Both parties believe an item is scrap, but it’s a priceless antique. That belief was a basic assumption. Remedy?','The adversely affected party may avoid','The buyer keeps it; a deal’s a deal','No relief is ever given for a mistake of value','Only the buyer may avoid','Mutual mistake about a basic assumption with a material effect makes the contract voidable, unless that party bore the risk (§152; Sherwood v. Walker).'],
+  ok:['* the lens is back in my lighthouse. it’s very bright. i wear sunglasses inside.'],no:['* hm. it’s not just about value here.']}],
+ after:['* my new lamp works. i bought it from an honest otter.']},
+{id:'kseal',name:'Seal of Approval',steps:[
+ {npc:'kseal',pre:['* ARF ARF. I AM SAL. I GUARD THESE STAIRS.','* yesterday a fisherman said, “sign this deal, or i’ll toss you off the pier.”','* i signed. ARF. do i have to keep it?'],
+  q:['Someone signs a contract because the other party threatened physical harm. The contract is:','Voidable for duress','Fully binding','Void only if in writing','Binding if the price is fair','An improper threat that leaves no reasonable alternative makes a contract voidable (§175).'],
+  ok:['* ARF! i’m tearing it up. with my teeth.'],no:['* ARF?! he threatened me!']},
+ {npc:'kseal',pre:['* another: a caretaker spent weeks with my grandma seal. she was weak and lonely.','* he pushed and pushed her to sign her rock over to him. ARF. that’s not fair, is it?'],
+  q:['A trusted caretaker repeatedly pressures a weak, elderly person to sign over her property. Best defense?','Undue influence','Duress by physical threat','Unilateral mistake','Statute of frauds','Undue influence is unfair persuasion of someone under the persuader’s domination or in a relationship of trust (§177; Odorizzi).'],
+  ok:['* ARF. grandma gets her rock back. it’s a nice rock.'],no:['* ARF. no one threatened her. it was sneakier.']},
+ {npc:'kseal',pre:['* last. a furniture shop sold my cousin a couch on a plan where NOTHING is paid off until EVERYTHING is.','* the fine print was tiny. he couldn’t bargain. is that allowed? ARF?'],
+  q:['A low-income buyer signs a fine-print, take-it-or-leave-it contract with grossly one-sided terms. Williams v. Walker-Thomas looks for:','Procedural and substantive unfairness','Only a high price','Proof that the seller intended to defraud her','A statutory violation','Unconscionability generally needs an absence of meaningful choice (procedural) plus terms unreasonably favorable to one side (substantive). See UCC 2-302 and §208.'],
+  ok:['* ARF! YOU MAY PASS. THE BEACH IS OPEN.','* (SAL scoots aside. The stairs to the beach are clear.)'],no:['* ARF. think about the fine print. and the bargaining.']}],
+ after:['* ARF. i sign nothing now. i stamp it with my flipper. it’s legally ambiguous.']},
+{id:'kpirate',name:'No Map, No Deal',steps:[
+ {npc:'kpirate',pre:['* ARR. PEG-LEG PETE. my nephew, age 16, bought a boat from me.','* now he wants out and his money back! he’s a minor! can he do that?'],
+  q:['A 16-year-old buys a boat (not a necessary) and wants out before turning 18. Generally:','He can disaffirm; it’s voidable','He’s bound like an adult','It was void from the start','Only his parents could ever cancel it','Contracts made by minors are voidable by the minor (§14), apart from liability for necessaries.'],
+  ok:['* ARR. he gave the boat back. it has a new dent. i’m not asking.'],no:['* ARR? he’s a kid, though.']},
+ {npc:'kpirate',pre:['* next. i agreed by handshake to crew a ship for two years. ARR.','* no writing. is that enforceable?'],
+  q:['An oral agreement to crew a ship for two years. Statute of frauds?','Unenforceable: can’t be done in a year','Enforceable, since service contracts are exempt','Enforceable, since it’s oral','Unenforceable, since it’s about land','A contract that by its terms can’t be performed within one year of its making must be evidenced by a signed writing (§130).'],
+  ok:['* ARR. i’ll get it in writing. in ink. not in rum.'],no:['* ARR. two years is a long time.']},
+ {npc:'kpirate',pre:['* last. i’m a merchant. i sent a buyer a signed note confirming our deal for $3,000 of rope.','* he got it, read it, never objected, and now says, “no writing signed by ME!” ARR.'],
+  q:['A merchant sends another merchant a signed confirmation of an oral $3,000 deal. No objection within 10 days. Under UCC 2-201(2):','It satisfies the statute against both','It binds only the merchant who signed it','The deal is void','It needs the buyer’s signature','The merchant’s confirmation rule: unless the recipient objects in writing within 10 days, the statute is satisfied against him too.'],
+  ok:['* ARR! the rope is SOLD. the parrot approves.'],no:['* ARR. merchants play by different rules.']}],
+ after:['* ARR. i write everything down now. my treasure maps have signature lines.']},
+];
+
+/* ---------- spring questlines: interpretation, parol evidence, conditions, performance, excuse, remedies, third parties ---------- */
+const KQ2=[
+{id:'kcrab',name:'The Fine Print',steps:[
+ {npc:'kcrab',pre:['* ahoy again! i sold my old shell. our contract says, “this is the complete and exclusive agreement.”','* now the buyer says we ALSO agreed i’d throw in a pearl. can he prove that?'],
+  q:['A writing is a complete integration. The buyer offers evidence of a prior oral promise to add a pearl. Admissible?','No, a complete integration bars it','Yes, consistent terms are always allowed','Yes, oral evidence always comes in','Only if the pearl is cheap','A completely integrated agreement discharges prior agreements within its scope, even consistent ones (§§210, 216).'],
+  ok:['* ha! no pearl! complete and exclusive!'],no:['* hmm. it said “complete.”']},
+ {npc:'kcrab',pre:['* another contract had no merger clause. it covered the price only.','* the buyer says we also agreed i’d deliver to the pier. that doesn’t contradict anything. allowed?'],
+  q:['A partially integrated writing covers price only. Evidence of a consistent additional delivery term:','Is admissible','Is barred by the parol evidence rule','Is admissible only if written','Is barred unless both parties agree','A consistent additional term can supplement a partial integration (§216). It can’t contradict the writing.'],
+  ok:['* fine. i’ll deliver. i’ll walk sideways the whole way.'],no:['* hm. it doesn’t contradict anything...']},
+ {npc:'kcrab',pre:['* last. the buyer of my teacup lied to get me to sign. the writing is fully integrated.','* can i bring in evidence of the lie?'],
+  q:['A fully integrated contract was induced by fraud. Can the defrauded party introduce evidence of the lies?','Yes, the rule doesn’t bar proof of fraud','No, the integration bars all prior statements','No, fraud must appear in the writing','Only if the writing mentions fraud','Parol evidence is admissible to show fraud, duress, mistake, or another invalidating cause (§214(d)).'],
+  ok:['* good. i’m getting my teacup back.'],no:['* but he LIED to me!']}],
+ after:['* i read every contract now. even the backs of receipts.']},
+{id:'kgull',name:'Which Peerless?',steps:[
+ {npc:'kgull',pre:['* SQUAWK! i agreed to buy fish arriving “on the ship Peerless.”','* there were TWO ships named Peerless! i meant october’s; the seller meant december’s. neither of us knew.'],
+  q:['Each party attaches a different meaning to “Peerless,” and neither knows or has reason to know the other’s. Result?','No contract; there’s no mutual assent','The buyer’s meaning controls','The seller’s meaning controls','The court picks whichever ship is fairer','Raffles v. Wichelhaus and §201(3): no meeting of the minds when neither party knows or should know of the other’s different meaning.'],
+  ok:['* no deal. i’ll buy fish from a ship called GERALD. only one of those.'],no:['* squawk. we meant different ships!']},
+ {npc:'kgull',pre:['* next: i ordered “chicken” for the clam shack. they sent stewing chickens. i wanted fryers!','* how does a court decide what “chicken” means?'],
+  q:['Parties dispute whether “chicken” means young fryers or any chicken. Courts look to the words, the context, and:','Trade usage and course of dealing','The buyer’s secret intent','The longest dictionary definition','Whoever is more sympathetic','Frigaliment: courts consider trade usage, course of dealing, and other context (UCC 1-303; §202).'],
+  ok:['* trade usage. so... what IS a chicken? nobody knows.'],no:['* squawk. secrets don’t count.']},
+ {npc:'kgull',pre:['* last. i agreed to buy 100 lobster traps. we never set a price! is there even a deal?'],
+  q:['Merchants intend to contract for goods but leave the price open. Under UCC 2-305:','A reasonable price at delivery','No contract can form without a price','The seller sets any price','The buyer sets any price','An open price term doesn’t defeat a goods contract the parties meant to make. The price is a reasonable price at the time for delivery.'],
+  ok:['* reasonable price! perfect. i’m very reasonable. ask anyone.'],no:['* squawk. the UCC fills gaps.']}],
+ after:['* i only buy from ships with unique names now. like GERALD.']},
+{id:'kpel',name:'Special Delivery',steps:[
+ {npc:'kpel',pre:['* PELICAN again. a man paid an insurer to pay his daughter if he dies.','* the daughter isn’t a party. can she sue the company?'],
+  q:['A contract is made so a named daughter will receive its benefit. What kind of beneficiary is she?','Intended, so she can sue','Incidental, so she can’t sue','Intended, but she can’t sue','No beneficiary at all','A beneficiary the parties intend to benefit can enforce the promise (§302; Lawrence v. Fox).'],
+  ok:['* delivered. right to the beneficiary.'],no:['* hm. she’s exactly who they meant to help.']},
+ {npc:'kpel',pre:['* the city hired a builder to fix the pier. my post office would get more business.','* the builder quit. can i sue him?'],
+  q:['A builder breaches its contract with the city. A shop that would have gained business sues. Result?','No, the shop is an incidental beneficiary','Yes, the shop is an intended beneficiary','Yes, any foreseeable beneficiary may sue the builder','Only if the shop paid the city','Incidental beneficiaries get no rights under the contract (§315).'],
+  ok:['* sigh. incidental. the story of my life.'],no:['* hm. the city didn’t hire him for ME.']},
+ {npc:'kpel',pre:['* last. a famous painter agreed to paint my portrait. he wants to delegate it to his cousin.','* can he do that?'],
+  q:['A famous painter tries to delegate a portrait contract to someone else. Generally:','Not without consent; it’s personal','Yes, all contract duties are freely delegable','Yes, if the cousin is licensed','Only if he notifies you first','Duties can’t be delegated when the obligee has a substantial interest in the original promisor performing (§318). Even when delegation is allowed, the delegator stays liable unless there is a novation.'],
+  ok:['* i’ll wait for the real painter. my beak deserves the best.'],no:['* hm. i hired HIM, not his cousin.']}],
+ after:['* i deliver rights now. an assignment is just mail with feelings.']},
+{id:'kmerch',name:'Perfect Tender',steps:[
+ {npc:'kmerch',pre:['* MARLA again! a buyer ordered 100 beach balls. i delivered 99. he rejected them all!','* can he do that over one ball?'],
+  q:['A single delivery is one ball short of the 100 ordered. Under UCC 2-601, the buyer may:','Reject the whole delivery','Only sue for one ball','Reject only if the defect is material','Never reject','The perfect tender rule lets a buyer reject if the goods or the tender fail in any respect, subject to cure and good faith.'],
+  ok:['* perfect tender. so... not 99. got it.'],no:['* hm. i think the UCC is pickier than that.']},
+ {npc:'kmerch',pre:['* so i rushed the right 100 over before the delivery deadline. does that fix it?'],
+  q:['After a rejection, the seller tenders conforming goods before the contract deadline. Under UCC 2-508:','The seller has a right to cure','Too late; the rejection is final','Cure is allowed only after the deadline','The buyer chooses whether to allow it','If the time for performance hasn’t expired, the seller may notify the buyer and make a conforming delivery.'],
+  ok:['* cured! like a fish. in a good way.'],no:['* but there was still time!']},
+ {npc:'kmerch',pre:['* last. i sell umbrellas in 12 monthly shipments. the 3rd shipment had one torn umbrella.','* the buyer wants to reject it. can he?'],
+  q:['In an installment contract, one shipment has a small, curable defect. Under UCC 2-612, the buyer may reject that installment only if:','It substantially impairs its value','Any defect at all exists','The seller is a merchant','The defect is in the very first shipment','Installment contracts use substantial impairment, not perfect tender. Cancelling the whole contract requires substantial impairment of the whole.'],
+  ok:['* i’ll fix the umbrella. with tape. high-quality tape.'],no:['* installments are different, i think.']}],
+ after:['* i inspect everything now. i inspect my inspections.']},
+{id:'kwhale',name:'Conditions at Sea',steps:[
+ {npc:'kwhale',pre:['* hrrooo. i leased a cave, on the CONDITION that the landlord got approval by june 1.','* he got it june 3. hrrooo. is that close enough?'],
+  q:['A contract makes approval by June 1 an express condition. Approval comes June 3. Generally:','Condition failed; strict compliance','Close enough; substantial compliance works','The deadline is just a promise','It depends on who is richer','Express conditions require strict compliance (Oppenheimer v. Oppenheim), unless excused.'],
+  ok:['* hrrooo. no cave. i’ll live in the ocean. as usual.'],no:['* hrrooo. conditions are strict.']},
+ {npc:'kwhale',pre:['* next: a contract said, “builder will finish by may.” is that a condition or a promise?'],
+  q:['When it’s unclear whether a term is a promise or a condition, Restatement §227 prefers reading it as:','A promise, to avoid forfeiture','A condition, always','Whatever the drafter secretly intended','Neither one','Courts prefer the interpretation that reduces the obligee’s risk of forfeiture.'],
+  ok:['* hrrooo. a promise. gentler. like a whale.'],no:['* hrrooo. courts dislike forfeiture.']},
+ {npc:'kwhale',pre:['* last. my insurance required notice within 10 days. i gave notice on day 11.','* the insurer lost nothing from the delay. must i lose everything?'],
+  q:['Notice to the insurer is one day late, and the insurer suffered no prejudice. Under §229, a court may:','Excuse it to avoid forfeiture','Never excuse an express condition','Excuse it only if notice was oral','Require the insured to pay a fee','A court may excuse a condition when enforcing it would cause disproportionate forfeiture, unless it was a material part of the exchange.'],
+  ok:['* hrrooo. covered. i’ll sing the insurer a song.'],no:['* hrrooo. one day? really?']}],
+ after:['* hrrooo. i read every condition twice. then i sing them.']},
+{id:'kdiver',name:'The Wrong Pipe',steps:[
+ {npc:'kdiver',pre:['* DIANE. i built a dock and used Cohoes pipe instead of the Reading pipe the contract named.','* same quality. ripping it out would cost a fortune. what does the owner get?'],
+  q:['A builder innocently uses pipe of equal quality but the wrong brand. Replacing it would be hugely wasteful. Under Jacob & Youngs v. Kent:','Diminution in value, likely nominal','The full cost of replacing the pipe','Nothing at all, since the pipe is identical','The right to refuse all payment','Substantial performance: the owner gets the difference in value, not a wasteful cost of completion.'],
+  ok:['* phew. the dock stays. the pipe stays. i stay employed.'],no:['* that would cost a fortune!']},
+ {npc:'kdiver',pre:['* next: a crew did half a job, badly, then left. how do i know if that’s a material breach?'],
+  q:['Which is NOT a Restatement §241 factor for material breach?','The breaching party’s wealth','Extent the injured party loses its expected benefit','Likelihood of cure','Good faith of the breaching party','§241 looks at the lost benefit, adequacy of compensation, forfeiture, likelihood of cure, and good faith.'],
+  ok:['* right. money’s not the test. it’s never the test.'],no:['* hm. one of those isn’t like the others.']},
+ {npc:'kdiver',pre:['* last: i agreed to sell gear, cash on delivery. who has to go first?'],
+  q:['A contract calls for delivery and payment, with no order of performance stated. Under §234:','Performances are due simultaneously','The buyer must pay first','The seller must deliver first','Whoever has the larger bank account goes first','When the performances can be exchanged at the same time, they’re due simultaneously. Each is a condition of the other.'],
+  ok:['* at the same time. like a handshake. underwater.'],no:['* hm. neither goes first.']}],
+ after:['* my docks are all Reading pipe now. i checked. twice.']},
+{id:'kclem',name:'Doubts at the Clam Shack',steps:[
+ {npc:'kclem',pre:['* clem. my fish supplier said, “i will NOT deliver in june. find someone else.”','* it’s only april. can i act now?'],
+  q:['In April, a seller clearly says it won’t deliver in June. The buyer may:','Treat it as a breach now','Do nothing until June','Only demand a written apology','Sue only after June ends','An unequivocal statement of future non-performance is an anticipatory repudiation (§250; UCC 2-610).'],
+  ok:['* ok. new supplier. the fish are just as fishy.'],no:['* ...wait until june? the chowder can’t wait.']},
+ {npc:'kclem',pre:['* another supplier just said, “i’m having some trouble. i might be late.”','* that’s not a clear refusal. what can i do?'],
+  q:['A supplier says, “I might be late.” Under UCC 2-609, the buyer may:','Demand adequate assurance in writing','Immediately cancel the contract','Sue for total breach now','Wait for the date and do nothing at all','Reasonable grounds for insecurity let a party demand assurance in writing and suspend performance. No adequate assurance within 30 days is a repudiation.'],
+  ok:['* i’ll write to him. on a napkin. a nice napkin.'],no:['* ...he didn’t actually refuse.']},
+ {npc:'kclem',pre:['* last one. the first supplier took back his repudiation in may. i hadn’t done anything yet.','* is the deal back on?'],
+  q:['A repudiating party retracts before the other side materially changed position or said it treated the repudiation as final. Effect?','The retraction is effective','The repudiation is permanent','The contract becomes void','Only money damages are now available','A repudiation can be retracted until the injured party materially relies on it or says it considers it final (§256; UCC 2-611).'],
+  ok:['* deal’s back on. i’m relieved. and slightly confused.'],no:['* ...i never changed anything, though.']}],
+ after:['* the fish arrived. on time. i cried a little. into the chowder.']},
+{id:'kkeep',name:'Storm Season',steps:[
+ {npc:'kkeep',pre:['* LOUISE again. i rented the town hall for a concert. it burned down before the show.','* no one’s fault. do i still owe the rent?'],
+  q:['A rented hall burns down, through no one’s fault, before the event. The renter’s duty is:','Discharged by impossibility','Unchanged, since a deal’s a deal','Doubled for the delay','Suspended for one year','Taylor v. Caldwell: destruction of a specific thing needed for performance discharges the duties (§263).'],
+  ok:['* phew. we’ll hold the concert in the lighthouse. acoustics are... vertical.'],no:['* it burned DOWN, though.']},
+ {npc:'kkeep',pre:['* next. i rented a room facing the harbor for the ROYAL REGATTA. the regatta was cancelled.','* the room’s fine. but the point is gone. must i pay?'],
+  q:['A room is rented to watch a regatta that’s cancelled. Both parties knew that was the purpose. Defense?','Frustration of purpose','Commercial impracticability','Mutual mistake','Statute of frauds','Krell v. Henry and §265: a principal purpose is substantially frustrated, without fault, by an event whose non-occurrence was a basic assumption.'],
+  ok:['* frustrated! that’s exactly how i felt.'],no:['* hm. the room was perfectly usable.']},
+ {npc:'kkeep',pre:['* last. my lamp-oil supplier’s costs went up 30% from ordinary market swings. he wants out.'],
+  q:['A seller’s costs rise 30% from ordinary market fluctuations. Is it excused under UCC 2-615?','No, increased cost alone isn’t enough','Yes, any significant increase in cost excuses','Yes, if he loses money','Only if he notifies quickly','Impracticability needs a contingency whose non-occurrence was a basic assumption. Ordinary price swings are risks sellers assume.'],
+  ok:['* ha. oil keeps flowing. light keeps shining.'],no:['* markets go up. that’s what they do.']}],
+ after:['* the regatta’s rescheduled. i’m renting a boat this time. and a backup boat.']},
+{id:'kseal',name:'Seal the Damages',steps:[
+ {npc:'kseal',pre:['* ARF. a shipping company was late delivering my mill’s broken shaft. my mill sat idle.','* they didn’t know the mill would stop. can i get my lost profits?'],
+  q:['Lost profits from an idle mill weren’t foreseeable to the carrier when contracting. Under Hadley v. Baxendale:','Not recoverable','Recoverable as natural damages','Recoverable if proven exactly','Recoverable at double','Damages must arise naturally from the breach or have been within the parties’ contemplation when they contracted (§351).'],
+  ok:['* ARF. i should have told them. lesson learned.'],no:['* ARF. they didn’t know about the mill.']},
+ {npc:'kseal',pre:['* next. a county told a builder to STOP building a bridge. he kept building anyway. ARF.','* can he recover what he spent after that?'],
+  q:['After a clear repudiation, a builder keeps working anyway. The costs incurred afterward:','Aren’t recoverable; he had to mitigate','Are fully recoverable','Are recoverable at half value','Are recoverable if they were reasonable costs','Rockingham County v. Luten Bridge and §350: you can’t recover losses you could have avoided without undue risk.'],
+  ok:['* ARF. a bridge to nowhere. legally.'],no:['* ARF. they told him to STOP.']},
+ {npc:'kseal',pre:['* last. i was going to open a brand-new fish stand. the deal fell through. i want my profits!','* i’ve never run a stand before. can i prove them?'],
+  q:['A brand-new business seeks lost profits with no track record. The main obstacle is:','Reasonable certainty','Lack of foreseeability','Mitigation','Consideration','Damages must be proven with reasonable certainty (§352). If they can’t be, reliance damages are an alternative.'],
+  ok:['* ARF. i’ll ask for reliance damages. i bought a LOT of ice.'],no:['* ARF. no track record...']}],
+ after:['* ARF. i mitigate everything now. i mitigate breakfast.']},
+{id:'kpirate',name:'Treasure Remedies',steps:[
+ {npc:'kpirate',pre:['* ARR. my contract says if the ship’s late, they pay me 1,000 gold per day.','* my real losses would be maybe 10 a day. is the clause any good?'],
+  q:['A late-delivery clause sets damages far beyond any reasonably anticipated loss. Under §356, it is:','An unenforceable penalty','A valid liquidated damages clause','Enforceable if both signed','Enforceable if the ship is very late','Liquidated damages must be reasonable in light of the anticipated or actual loss and the difficulty of proof. Otherwise they’re a penalty.'],
+  ok:['* ARR. a penalty. i’ll rewrite it. 12 gold a day.'],no:['* ARR. 1,000 a day is a lot of gold.']},
+ {npc:'kpirate',pre:['* next. i contracted to buy land with a hidden cove. the seller backed out.','* i don’t want money. i want the cove!'],
+  q:['A seller breaches a contract to sell land. The buyer wants the land itself. The usual remedy?','Specific performance','Only money damages for the land','Punitive damages','Restitution only','Land is treated as unique, so specific performance is generally available. For unique goods, see UCC 2-716.'],
+  ok:['* ARR! the cove is MINE. there’s already a crab in it.'],no:['* ARR. money won’t buy THAT cove.']},
+ {npc:'kpirate',pre:['* last. a singer agreed to perform at my tavern, then quit. i want the court to MAKE her sing!'],
+  q:['A performer breaches a personal services contract. Will a court order her to perform?','No, but it may bar rival shows','Yes, specific performance is routine','Yes, if damages are hard to prove','Only if she was paid in advance','Courts won’t compel personal services, but may enjoin performing for a competitor (Lumley v. Wagner).'],
+  ok:['* ARR. fine. she won’t sing for the other tavern either.'],no:['* ARR. you can’t make someone sing.']}],
+ after:['* ARR. the singer’s back. voluntarily. she likes the acoustics.']},
+];
+
+/* ---------- renderers ---------- */
+function cTileSea(g,t,x,y,sx,sy,ts,dg,R,h){
+ if(!dg){switch(t){
+  case 'k':R('#d9c7a0',0,0,16,16);R('#c4b088',0,(y%2)*8+3,16,1);R('#c4b088',(h%4)*4,0,1,8);if(h%7===0)R('#e8d8b4',(h>>3)%12+2,(h>>7)%12+2,2,1);return 1;
+  case 'K':R('#f0f0e8',0,0,16,16);R('#d0d4dc',0,4,16,1);R('#d0d4dc',0,9,16,1);R('#2a5bd7',0,13,16,3);return 1;
+  case 'O':R('#f0f0e8',0,0,16,16);R('#8a6a3a',3,2,10,10);R('#6ad6ff',5,4,6,6);R('#ffffff',6,5,2,2);R('#2a5bd7',0,13,16,3);return 1;
+  case 'Q':R('#f0f0e8',0,0,16,16);R('#6ad6ff',3,2,10,9);R('#ffffff',4,3,3,2);R('#2a5bd7',0,13,16,3);return 1;
+  case 'e':R('#f0f0e8',0,0,16,16);R('#24503c',0,2,16,11);if(x%3===1)R('#e6f6e6',2,5,9,1);if(x%3===2)R('#e6f6e6',1,8,11,1);R('#2a5bd7',0,13,16,3);return 1;
+  case 'j':R('#d9c7a0',0,0,16,16);R('#8a5a30',7,6,2,10);{const a=Math.floor(ts/900)%2;R('#6e4a26',3,2,10,10);R('#d9c7a0',5,4,6,6);R('#8a5a30',7+a,1,2,12);R('#8a5a30',2,6+a,12,2)}return 1;
+  case 'd':R('#d9c7a0',0,0,16,16);R('#8a5a30',1,3,14,7);R('#a87040',1,3,14,2);R('#6e4a26',2,10,2,5);R('#6e4a26',12,10,2,5);return 1;
+  case 'z':R('#d9c7a0',0,0,16,16);R('#3a4a5a',7,1,2,12);R('#3a4a5a',4,2,8,2);R('#3a4a5a',3,10,10,2);R('#3a4a5a',2,8,2,3);R('#3a4a5a',12,8,2,3);return 1;
+  case 'q':R('#d9c7a0',0,0,16,16);R('#8a5a30',0,1,16,14);[2,6,10].forEach((a,i)=>{R(['#c0392b','#2a5bd7','#2a8a5a'][i],a+1,3,3,5);R(['#e0a030','#8a5a30','#c0392b'][i],a,9,4,5)});return 1;
+  case 'v':R('#d9c7a0',0,0,16,16);R('#8a5a30',3,3,10,12);R('#6e4a26',3,6,10,1);R('#6e4a26',3,11,10,1);return 1;
+  case 'r':R('#d9c7a0',0,0,16,16);R('#c0a070',1,1,14,14);R('#a88a5a',3,3,10,10);R('#c0a070',5,5,6,6);return 1;
+  case 'X':R('#d9c7a0',0,0,16,16);R('#2a5bd7',2,4,12,10);return 1;
+ }return 0}
+ // sunk: the final turns the ship into a wreck on the sea floor
+ switch(t){
+  case 'k':R('#0d3a44',0,0,16,16);R('#0a2e36',(h%4)*4,0,1,16);R('#1a5a5a',(h>>3)%12,(h>>6)%12,3,1);if(h%5===0)R('#c8b070',(h>>4)%12+2,(h>>8)%12+2,2,1);return 1;
+  case 'K':case 'Q':case 'O':R('#123a40',0,0,16,16);R('#0a2a30',0,5,16,1);R('#0a2a30',0,11,16,1);if(h%3===0)R('#5a7a6a',(h>>3)%12,(h>>5)%10,3,3);if(t==='O'||t==='Q'){R('#2a1a10',3,2,10,10);R(Math.floor(ts/300+x)%2?'#3affc0':'#1ac0a0',5,4,6,6)}return 1;
+  case 'e':R('#123a40',0,0,16,16);R('#061e22',1,2,14,11);R(Math.floor(ts/200+x)%3?'#3affc0':'#bfffe8',2+(x*5)%9,5,4,1);R('#3affc0',3+(x%3),9,3,1);return 1;
+  case 'd':R('#0d3a44',0,0,16,16);R('#ff6a8a',3,4,3,10);R('#ff6a8a',9,6,3,8);R('#ff9ab0',2,3,5,2);R('#ff9ab0',8,5,5,2);R('#c04a6a',4,13,8,2);return 1;
+  case 'j':R('#0d3a44',0,0,16,16);R('#8a6a2a',2,6,12,9);R('#ffd84a',3,7,10,2);R('#6e4a1a',2,10,12,1);R(Math.floor(ts/250)%2?'#ffffff':'#ffd84a',7,3,2,2);return 1;
+  case 'z':{const w=Math.round(Math.sin(ts/400+x)*2);R('#0d3a44',0,0,16,16);R('#2a8a4a',6+w,1,2,15);R('#3aaa5a',8-w,4,2,12);R('#2a8a4a',4+w,6,2,10);return 1}
+  case 'X':R('#0d3a44',0,0,16,16);R('#1a5a5a',2,4,12,10);return 1;
+  case 'r':case 'v':case 'q':R('#0d3a44',0,0,16,16);R('#1a5a5a',2,2,12,12);return 1;
+ }return 0}
+function cBubbles(g,cv,ts){for(let i=0;i<26;i++){const x=(i*97)%cv.width,y=cv.height-((ts*(.02+(i%5)*.008)+i*53)%(cv.height+20)),r=i%4===0?3:2;g.fillStyle='rgba(190,255,240,.55)';g.fillRect(Math.round(x+Math.sin(ts/500+i)*3),Math.round(y),r,r)}}
+function cTileK(g,t,x,y,sx,sy,ts){
+ const h=cHash(x,y),R=(c,a,b,w,hh)=>{g.fillStyle=c;g.fillRect(sx+a,sy+b,w,hh)},T=KCOAST,up=y>0?T[y-1][x]:'C',at=(xx,yy)=>(T[yy]&&T[yy][xx])||'~';
+ const sand=()=>{R('#ead9a6',0,0,16,16);R('#dcc890',h%13,(h>>4)%14,2,1);R('#dcc890',(h>>8)%13,(h>>12)%13,1,1);if(h%5===0)R('#f6ead0',(h>>16)%14+1,(h>>20)%14+1,1,1)};
+ const grass=()=>{R('#5aa86a',0,0,16,16);R('#4c9a5c',h%13,(h>>4)%14,1,2);R('#6ab87a',(h>>8)%14,(h>>12)%13,2,1);if(h%9===0)R('#ffd84a',(h>>3)%12+2,(h>>9)%12+2,1,1)};
+ const sea=()=>{R('#2a7ab8',0,0,16,16);const o=Math.floor(ts/350+x*3+y*5)%8;R('#4a9ad8',o,4+(y%2)*6,6,1);R('#1e6aa4',(o+6)%16,10-(y%2)*4,5,1);
+   const land=c=>c!=='~'&&c!=='H'&&c!=='M'&&c!=='l';const fo=Math.floor(ts/500+x+y)%2;
+   if(land(at(x,y-1)))R(fo?'#ffffff':'#d8f0ff',0,0,16,2);if(land(at(x,y+1)))R(fo?'#ffffff':'#d8f0ff',0,14,16,2);if(land(at(x-1,y)))R(fo?'#ffffff':'#d8f0ff',0,0,2,16);if(land(at(x+1,y)))R(fo?'#ffffff':'#d8f0ff',14,0,2,16)};
+ switch(t){
+ case 'g':grass();break;
+ case '.':sand();break;
+ case ',':sand();R('#ffb3c7',(h%10)+2,(h>>4)%10+3,2,2);R('#ffffff',(h>>8)%10+3,(h>>12)%10+2,2,1);break;
+ case '=':R('#b07a4a',0,0,16,16);for(let k=0;k<16;k+=4){R('#94643a',k,0,1,16)}R('#c89060',0,(h%2)*8+3,16,1);break;
+ case '#':R('#8a5a30',0,0,16,16);for(let k=0;k<16;k+=4)R('#6e4a26',0,k+3,16,1);R('#a87040',0,0,16,1);break;
+ case '~':sea();break;
+ case 'b':if(cTideLow()){R('#c8b888',0,0,16,16);R('#b8a878',(h%3)*5,4,6,1);R('#b8a878',(h>>3)%8+2,11,5,1);R('#ffffff',(h>>5)%12+2,(h>>9)%10+3,1,1)}
+   else{R('#5aa8d8',0,0,16,16);const o=Math.floor(ts/300+x)%6;R('#8ac8f0',o,5,6,1);R('#8ac8f0',(o+7)%14,11,5,1)}break;
+ case 'C':R('#8a8a90',0,0,16,16);R('#74747a',0,(h%3)*5+3,16,1);R('#9a9aa2',(h>>3)%10,(h>>6)%10,4,2);R('#74747a',(y%2)*8,0,1,16);break;
+ case 'T':grass();for(let k=1;k<16;k+=4)R('#7a5a3a',0,k,16,2);R('#a0a0a8',3,0,2,16);R('#a0a0a8',11,0,2,16);break;
+ case 'P':R('#a0a0a8',0,0,16,16);R('#b4b4bc',0,0,1,16);R('#ffd84a',14,0,2,16);R('#8c8c94',(h%2)*8,8,8,1);break;
+ case 'G':R('#5a6a7a',0,0,16,16);R('#4a5a6a',0,5,16,1);R('#4a5a6a',0,11,16,1);if(up!=='G')R('#7a8a9a',0,0,16,2);break;
+ case 'R':R(((x+Math.floor(y/1))%2)?'#e04040':'#f4f4f4',0,0,16,16);R('#b03030',0,15,16,1);break;
+ case 'Y':R('#f0c040',0,0,16,16);R('#d0a020',0,5,16,1);R('#d0a020',0,11,16,1);break;
+ case 'W':R('#f4f0e6',0,0,16,16);R('#d8d0c0',0,4,16,1);R('#d8d0c0',0,9,16,1);R('#d8d0c0',0,14,16,1);break;
+ case 'w':R('#f4f0e6',0,0,16,16);R('#2a5bd7',3,2,10,10);R('#9fe3ff',4,3,8,8);R('#2a5bd7',7,3,1,8);R('#ffffff',5,4,2,2);break;
+ case 'D':if(up==='H'||at(x,y+1)==='#'||(at(x-1,y)==='H')){R('#7a3a20',0,0,16,16);R('#3a2010',3,1,10,15);R('#ffd84a',10,9,2,2);R('#c08040',3,1,10,1)}
+   else if(up==='L'||at(x+1,y)==='L'){R('#f4f4f4',0,0,16,16);R('#c0392b',0,0,16,3);R('#3a2010',4,3,8,13);R('#ffd84a',10,10,2,2)}
+   else{R('#f4f0e6',0,0,16,16);R('#2a5bd7',2,1,12,15);R('#3a7bf7',3,2,10,14);R('#ffd84a',10,9,2,2)}break;
+ case 'H':{sea();const top=at(x,y-1)!=='H',bot=at(x,y+1)!=='H';R('#7a3a20',0,top?4:0,16,top?12:16);if(top){R('#c08040',0,4,16,2);R('#f4f4f4',0,6,16,1)}R('#5a2a10',0,10,16,1);if(bot)R('#3a1a08',0,13,16,3);if(!top&&!bot&&x%2===0){R('#3a1a08',5,3,6,5);R('#9fe3ff',6,4,4,3)}break}
+ case 'M':sea();R('#6e4a26',7,0,2,16);if(x===38){R('#f4f4f4',1,1,6,12);R('#e0e0e0',1,8,6,1)}else{R('#f4f4f4',9,2,6,11);R('#e0e0e0',9,8,6,1)}if(y===7)R('#c0392b',7,0,6,3);break;
+ case 'L':sand();{const band=Math.floor(y)%2;R(band?'#c0392b':'#f4f4f4',1,0,14,16);R('#00000022',1,0,2,16)}break;
+ case 'l':sea();R('#3a3a3a',1,8,14,8);R('#fff6a0',3,2,10,8);{const a=(Math.floor(ts/200)%8);if(a<4){g.fillStyle='rgba(255,246,160,.18)';g.fillRect(sx-24+(a*12),sy-6,24,16)}}R('#c0392b',2,0,12,3);break;
+ case 'S':sand();if(up==='C'||y<19)grass();R('#6e4a26',7,9,2,7);R('#b5834a',2,2,12,8);R('#8a5a30',3,4,10,1);R('#8a5a30',3,7,8,1);break;
+ case 'f':grass();R('#333',7,3,2,13);R('#555',6,14,4,2);R('#ffe8a0',5,0,6,4);R(`rgba(255,220,120,${.15+.06*Math.sin(ts/400+x)})`,1,-2,14,12);break;
+ case 'F':grass();R('#4c9a5c',1,4,14,11);[[3,6,'#ff4d6d'],[8,5,'#ffd84a'],[12,8,'#c58bff'],[5,10,'#ffffff'],[10,11,'#ff9be1']].forEach(([a,b,c])=>R(c,a,b,2,2));break;
+ case 'h':grass();R('#3a7a4a',0,3,16,13);R('#4a8a5a',1,4,14,3);break;
+ case 'B':grass();R('#8a5a30',1,6,14,3);R('#6e4a26',2,9,2,5);R('#6e4a26',12,9,2,5);R('#a87040',1,3,14,2);break;
+ case 'm':grass();R('#2a5bd7',4,3,8,7);R('#1a3a9a',4,9,8,1);R('#555',7,10,2,6);R('#ff4d6d',12,2,1,5);R('#ff4d6d',12,2,3,2);break;
+ case 'c':R('#8a5a30',0,0,16,16);for(let k=0;k<16;k+=4)R('#6e4a26',0,k+3,16,1);R('#c08040',2,2,12,12);R('#8a5a30',2,7,12,2);R('#8a5a30',7,2,2,12);break;
+ case 'p':sand();if(y<19)grass();R('#8a6a3a',7,6,2,10);R('#2a8a4a',1,2,14,3);R('#3aaa5a',3,0,10,2);R('#2a8a4a',0,4,4,2);R('#2a8a4a',12,4,4,2);R('#6e4a26',6,5,4,2);break;
+ case 'u':sand();R('#555',7,5,2,11);R(x%2?'#ff4d6d':'#2a5bd7',1,1,14,4);R('#ffffff',5,1,6,4);break;
+ case 'n':sand();R('#333',0,3,1,13);R('#333',15,3,1,13);R('#ffffff',0,3,16,1);for(let k=4;k<10;k+=2)R('#cccccc',0,k,16,1);break;
+ case 'o':sand();R('#3a8ac8',2,3,12,10);R('#6ab0e0',4,5,6,2);R('#ff6a3d',9,9,2,2);break;
+ case 'r':sand();R('#7d8794',3,5,10,9);R('#5d6774',3,11,10,3);R('#9aa4b0',5,6,4,2);break;
+ case 'q':sand();R('#8a5a30',1,6,14,6);R('#6e4a26',2,11,12,2);R('#a87040',1,6,14,1);R('#6e4a26',7,7,2,4);break;
+ case 'J':sand();R('#f4f4f4',3,1,10,3);R('#c0392b',3,4,10,2);R('#8a5a30',4,6,2,10);R('#8a5a30',10,6,2,10);R('#8a5a30',4,10,8,1);break;
+ case '*':sand();if(cHas('compass')){R('#c8b070',4,6,8,5);R('#b8a060',5,7,6,3)}else{R('#c0392b',3,4,2,8);R('#c0392b',11,4,2,8);R('#c0392b',4,5,8,2);R('#c0392b',4,9,8,2);R(Math.floor(ts/300)%2?'#ffffff':'#ffd84a',7,7,2,2)}break;
+ default:sand();
+ }}
+// a parked train on the tracks, drawn over the map (used in every region with a map.train)
+function cTrainDraw(g,tr,camX,camY,ts){if(!tr)return;const v=tr.dir==='v',n=tr.cars||3,px=Math.round((tr.x-camX)*CT),py=Math.round((tr.y-camY)*CT);
+ const R=(c,a,b,w,hh)=>{g.fillStyle=c;if(v)g.fillRect(px+b,py+a,hh,w);else g.fillRect(px+a,py+b,w,hh)};
+ // engine first (length 40px along the track, 30px wide), then cars
+ R('#1a1a24',2,2,40,28);R('#c0392b',4,4,36,24);R('#8a1a1a',4,4,36,3);R('#2a2a34',30,6,10,20);R('#ffd84a',38,12,3,8);
+ R('#333',10,0,5,6);const puff=Math.floor(ts/180)%4;g.fillStyle=`rgba(240,240,240,${.6-puff*.12})`;if(v)g.fillRect(px+2-puff*2,py+12-puff*4,6+puff*2,6+puff*2);else g.fillRect(px+12-puff*4,py-4-puff*3,6+puff*2,6+puff*2);
+ for(let i=0;i<n;i++){const o=44+i*40;R('#1a1a24',o,2,36,28);R('#2a5bd7',o+2,4,32,24);R('#1a3a9a',o+2,4,32,3);[6,16,26].forEach(a=>R('#ffe8a0',o+a,10,6,8));R('#f4f4f4',o+2,24,32,2)}
+ // wheels
+ for(let k=6;k<44+n*40;k+=10)R('#111',k,0,4,2),R('#111',k,30,4,2)}
+
+/* ---------- region registration ---------- */
+const TI='tirrell';
+REGIONS.k={key:'campK',name:'CONTRACTS COAST',course:'CONTRACTS',world:'k',maps:KMAPS,npcs:KNPC,q:[KQ1,KQ2],stu:[KSTU,KSTU2],
+ prof:'tirrell',start:['coast',4,10,'right'],arrive:['coast',4,10,'right'],out:'coast',final:'ship',finalReward:'bell',mus:{duel:'kduel',dungeon:'wreck',boss:'kboss'},
+ block:{npc:'kseal',q:'kseal',at:[12,19],to:[13,20]},acc:[.89,.93],hint3:['conch','* (Down on the beach, LIFEGUARD LEO is waving a conch at you.)'],
+ station:'the platform in the northwest corner',
+ lockedNote:'“BOARDING WHEN EVERY DEAL IN TOWN IS SETTLED.”',
+ intro:[[null,'* The train rolls in along the shore.'],[null,'* Salt air. Gulls. Fine print.'],[null,'* Welcome to the CONTRACTS COAST.'],[null,'* Everyone here has made a deal. Not everyone has made a contract.'],['kguide','* Ahem! Down here. On the boardwalk. I’m THE PEPPERCORN. Talk to me.']],
+ guide:n=>[[n.id,'* I’m THE PEPPERCORN. Nominal. Sufficient. Your guide.'],[n.id,`* ${SEM()===2?'Spring':'Fall'} semester. Deals settled: ${cDoneN()} of 10.${cDoneN()>=10?' PROF. TIRRELL is waiting aboard the S.S. CONSIDERATION, at the end of the pier.':' Look for a ! over their heads. Some are inside the CLAM SHACK, the BAZAAR, or the LIGHTHOUSE.'}`],[n.id,`* Students with a sword over their heads want to duel.${SEM()===2?' A new 3L is in the LIGHTHOUSE.':''} SAL the seal guards the stairs to the beach.`],[n.id,'* The LIGHTHOUSE is on an island. You can walk the sandbar at LOW TIDE. When the water comes in, wait for it to go out again.'],[n.id,`* Equip up to ${cSlots()} items with X or ☰. The CONDUCTOR at the station can take you to any region.`]],
+ profNotYet:'* We don’t sail until the town’s deals are settled. Come back then.',profLater:'* The ship will wait. That’s an implied term.',
+ profAgain:[[TI,'* Back aboard? Excellent. Repeat players are the backbone of contract law.'],[TI,'* Another final, then. For practice. And for the sea air.']],
+ profPre:[[[TI,'* Welcome aboard the S.S. CONSIDERATION.'],[TI,'* The whole coast says you’ve settled their deals. Even Sal moved off the stairs.'],[TI,'* Your classmates are aboard. Everyone takes the same final.'],[TI,'* When I’m on a roll, I consult the Restatement. It restores me.'],[null,'* (PROF. TIRRELL heals 1 life for each right answer during a streak, up to 5.)'],[TI,'* And a good streak shields me, same as you.'],[null,'* (The professor’s streak gives a shield, just like yours.)'],[TI,'* Shall we cast off?']],
+   [[TI,'* Spring term. Performance, breach, remedies. The deep water.'],[TI,'* Four classmates this time.'],[null,'* (PROF. TIRRELL: heals on streaks, shields on streaks, and answers sharper than ever.)'],[TI,'* Ready?']]],
+ dungeonLines:[[null,'* The ship lurches.'],[null,'* Water pours through the portholes. The classroom sinks into the dark.'],[null,'* Coral grows over the desks. The board glows: FINAL EXAM.'],[TI,'* Offer.'],[TI,'* Acceptance.'],[TI,'* Begin.']],
+ finalLose:[[TI,'* Not this voyage. But you’re seaworthy.'],[TI,'* Dry off, review, and come back aboard.'],[null,'* (Try different items. Talk to the professor to retake it.)']],
+ retake1:[[TI,'* Still sharp. Still afloat.'],[null,'* You passed the fall contracts final again.']],retake2:[[TI,'* Even in the deep water. Impressive.'],[null,'* You passed the spring contracts final again.']],
+ win1:got=>[[TI,'* ...'],[TI,'* Well. That was a meeting of the minds.'],[TI,'* Offer, acceptance, consideration, defenses. You handled every one.'],[null,'* You passed the FALL SEMESTER of CONTRACTS.'],[TI,'* Take this. Ring it when the wind’s at your back.'],...got,[null,'* NEW PROFILE PICTURE UNLOCKED: DECKHAND.'],[null,'* The ship rises back to the surface. The sun comes out.'],[TI,'* Spring semester. Conditions, breach, remedies. The deep water.'],[null,'* SPRING SEMESTER has begun on the CONTRACTS COAST.'],[null,'* Everyone has new problems: interpretation, performance, excuse, damages, and third parties.'],[null,'* A new 3L is waiting in the LIGHTHOUSE.']],
+ win2:[[TI,'* ...'],[TI,'* Two semesters. Twenty deals settled. Every expectation interest protected.'],[TI,'* You’ll make a fine lawyer. Or a fine sailor. The skills overlap more than you’d think.'],[null,'* You passed CONTRACTS.'],[null,'* NEW PROFILE PICTURE UNLOCKED: ADMIRAL OF ASSENT.'],[null,'* CONTRACTS COAST COMPLETE.']],
+ tile:(x,y,t,map)=>{
+  const say=L=>(campSay(L.map(nar)),true);
+  if(map==='coast'){
+   const SIGN={'5,8':['* CONTRACTS COAST STATION. ALL ABOARD!','* (Talk to the CONDUCTOR on the platform to pick a destination.)'],'12,6':['* THE CLAM SHACK. CHOWDER, CLAMS, AND RELIANCE.'],'30,6':['* BOARDWALK BAZAAR. ALL SALES SUBJECT TO ARTICLE 2.'],'32,12':['* S.S. CONSIDERATION. PROF. TIRRELL’S CLASSROOM.','* BOARDING BY APPOINTMENT AND MUTUAL ASSENT.'],'11,18':['* BEACH ACCESS. SEAL ON DUTY.'],'32,24':['* SANDBAR TO LIGHTHOUSE ISLAND.','* WALKABLE AT LOW TIDE ONLY. TIME IS OF THE ESSENCE.']};
+   if(t==='S')return say(SIGN[x+','+y]||['* CONTRACTS COAST. EST. BY MUTUAL ASSENT.']);
+   if(t==='*'){if(cHas('compass'))return say(['* A hole in the sand. Someone already took the treasure. (You.)']);return campSay([nar('* An X in the sand. You dig.'),nar('* Inside a little chest: a BARGAIN COMPASS. It points toward a good deal.'),...cGive('compass')]),true}
+   if(t==='b'||t==='~')return say([t==='b'?(cTideLow()?'* Wet sand. The sea is out. For now.':'* The sandbar is under water. Wait for low tide.'):'* The sea. It has no consideration for anyone.']);
+   const F={o:['* A tide pool. A tiny crab waves at you. It’s an offer to wave back.'],u:['* A beach umbrella. Shade is an implied term of summer.'],p:['* A palm tree. A coconut hangs there, conditionally.'],r:['* A rock. Barnacles have adversely possessed it.'],n:['* A volleyball net. Spike it. Then cure the tender.'],q:['* A beached rowboat. Its name is CONSIDERATION II.'],J:['* A lifeguard chair. Pre-existing duty: watch the water.'],m:['* A blue mailbox. An acceptance dropped in here is effective on dispatch.'],F:['* A flower bed. Very well maintained. The gardener has a requirements contract.'],h:['* A hedge, trimmed into the shape of a gavel.'],B:['* A bench. Someone carved “HADLEY WAS HERE” into it.'],c:['* Crates of oranges, C.I.F. Nobody knows what that means anymore.'],f:['* A lamp post. It lights the boardwalk. Reasonably.'],H:['* The hull of the S.S. CONSIDERATION. Freshly painted. Barnacle-free. Mostly.'],M:['* The masts. The sails say: “BARGAINED FOR.”'],L:['* The lighthouse. Red and white stripes, like a candy cane with a duty to warn.'],l:['* The lighthouse lamp turns slowly.'],T:['* The tracks to the other regions. The CONDUCTOR is on the platform.'],P:['* The station platform.'],G:['* The station house. A schedule on the wall reads: “WHENEVER YOU’RE READY.”'],R:['* The Clam Shack’s striped awning.'],Y:['* The Bazaar’s yellow roof.'],W:['* Clapboard walls, freshly painted.'],w:['* A window. Inside, someone is highlighting a casebook in four colors.'],C:['* The seawall. It keeps the sea out of the town. Mostly.']};
+   if(F[t])return say(F[t]);return undefined}
+  if(map==='diner'){const F={C:['* The counter. A sign: “CHOWDER: MARKET PRICE. THE MARKET IS CLEM’S MOOD.”'],V:['* A booth. Very comfy. Sticky in a reasonable way.']};if(F[t])return say(F[t])}
+  if(map==='bazaar'){const F={C:['* The checkout counter. A sign: “ALL SALES SUBJECT TO THE IMPLIED WARRANTY OF MERCHANTABILITY.”'],q:['* Shelves of sunscreen, snorkels, and a single copy of the UCC.'],v:['* A barrel of saltwater taffy. It says “NO WARRANTY OF FITNESS FOR YOUR TEETH.”']};if(F[t])return say(F[t])}
+  const M=KMAPS[map];
+  if(M&&M.th==='sea'){const F={e:CM.dungeon?['* The board glows under the water: FINAL EXAM. OFFER. ACCEPTANCE. CONSIDERATION.']:['* The board reads: OFFER + ACCEPTANCE + CONSIDERATION = CONTRACT.'],d:['* A desk. Someone carved “HAWKINS v. McGEE” into it next to a little hand.'],j:['* The ship’s wheel, which is also the lectern.'],z:CM.dungeon?['* Kelp. It sways like an indecisive offeree.']:['* An anchor. It’s holding something down. Probably reliance.'],q:['* Shelves of logbooks. Each one is a course of dealing.'],v:['* A barrel of lamp oil.'],O:['* A porthole. Fish look in. They look confused.'],Q:['* A window looking out to sea.'],K:[]};if(F[t])return F[t].length?say(F[t]):true}
+  return undefined},
+};
+
+/* ---------- every region: conductors, trains, and a hint about them ---------- */
+(()=>{const cpm=CNPCBY.master;if(cpm){cpm.n='CONDUCTOR CONNIE';cpm.s='conductor';cpm.c='#2a5bd7';cpm.train=1}
+ const tm=CNPCBY.tmaster;if(tm){tm.n='CONDUCTOR KAI';tm.s='conductor';tm.c='#c0392b';tm.train=1}
+ REGIONS.cp.station='the east edge of town';REGIONS.torts.station='the platform in the southwest';
+ if(REGIONS.cp.maps.town)REGIONS.cp.maps.town.train={x:45,y:10,dir:'v',cars:2};
+ if(REGIONS.torts.maps.tundra)REGIONS.torts.maps.tundra.train={x:3,y:33,dir:'h',cars:3};
+ const add=(rid,line)=>{const g0=REGIONS[rid].guide;REGIONS[rid].guide=n=>[...g0(n),[n.id,line]]};
+ add('cp','* See the train on the east edge of town? Talk to the CONDUCTOR on the platform to ride to other regions.');
+ add('torts','* The CONDUCTOR on the southwest platform can take you to any other region.');
+ // the Prefecture intro now points at the station too
+ REGIONS.cp.intro=[...REGIONS.cp.intro,[null,'* (Trains to other regions leave from the station on the east edge of town.)']];
+ REGIONS.torts.intro=[...REGIONS.torts.intro,[null,'* (The CONDUCTOR on the platform can take you to any other region.)']];
+})();
 
 /* ================= boot ================= */
 (async function boot(){
