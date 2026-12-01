@@ -549,9 +549,9 @@ function render(){
 }
 const onlineBadge=()=>onState==='on'?'<span class="good">● ONLINE</span>':onState==='connecting'?'<span class="dim">○ connecting…</span>':onState==='error'?'<span class="bad">● online unavailable</span>':'<span class="dim">○ offline</span>';
 const MENU=[['STORY MODE','story'],['VS MODE','vs'],['CAMPAIGN · BETA','camp'],['LEADERBOARDS','boards'],['PROFILE','profile'],['RECORDS','records'],['SETTINGS','settings']];
-const BUILD='build 21 · Nov 26';
+const BUILD='build 22 · Nov 30';
 function titleV(){
-  return `<div class="home"><div class="homeL"><div class="title"><div class="potato">${SPUD()}</div><div class="tblock"><h1>HOT <span class="h">POTATO</span>,<br>ESQ.</h1><div class="credit">made by <b>COOPER</b> from Civ Pro</div></div><p class="flav">${FLAV[flavI]}</p>
+  return `<div class="home"><div class="homeL"><div class="title"><div class="potato">${SPUD()}</div><div class="tblock"><h1>HOT <span class="h">POTATO</span>,<br>ESQ.</h1></div><p class="flav">${FLAV[flavI]}</p>
   <nav class="menu">${MENU.map((m,i)=>`<button class="mi ${i===menuI?'on':''}" data-act="menu" data-v="${m[1]}" id="mi-${m[1]}">${m[0]}</button>`).join('')}</nav>
   <p class="dim signed" style="font-size:15px">${prof().name?`Signed in as ${crownN(ME)?crownSvg(crownN(ME),'inline'):''}<span class="gold">${esc(prof().name)}</span> · `:'Make a profile before you play · '}${onlineBadge()}</p></div>
   <p class="note">A hot-potato trivia game for 1L finals. Original characters and questions. The Civil Procedure world is built from your coursebook; Torts and Contracts are experimental, general coverage. Check anything surprising against your materials. Keys: <kbd>↑</kbd><kbd>↓</kbd> and <kbd>Enter</kbd> in menus, <kbd>1</kbd>–<kbd>4</kbd> to answer, <kbd>P</kbd> to pause.</p><p class="dim build" style="font-size:12px;margin:4px 0 0">${BUILD}</p></div><div class="homeR" id="gslot"></div></div>`;
@@ -1635,7 +1635,7 @@ function campHold(d,on){CM.held=CM.held.filter(x=>x!==d);if(on)CM.held.push(d)}
 const cPort=id=>{const n=CNPCBY[id];if(!n)return '';return spr(n.s,n.c)};
 function campOv(){const el=document.getElementById('cov');if(!el)return;campHUD();
   const wr=el.parentNode;if(wr)wr.classList.toggle('asking',!!(CM.ask||CM.menu));
-  if(CM.ask){const A=CM.ask;el.innerHTML=`<div class="cask"><div class="cq">${A.title?`<small>${esc(A.title)}</small>`:''}${esc(A.q)}</div>${A.opts.map((o,i)=>`<button class="copt ${i===A.sel?'on':''}" data-act="camp" data-v="pick:${i}" id="copt${i}"><span class="ht" aria-hidden="true">${i===A.sel?'❤':''}</span><span>${esc(o.t)}</span></button>`).join('')}</div>`;return}
+  if(CM.ask){const A=CM.ask;el.innerHTML=`<div class="cask${CM.arc?' arc':''}"><div class="cq">${A.title?`<small>${esc(A.title)}</small>`:''}${esc(A.q)}</div>${A.opts.map((o,i)=>`<button class="copt ${i===A.sel?'on':''}" data-act="camp" data-v="pick:${i}" id="copt${i}"><span class="ht" aria-hidden="true">${i===A.sel?'❤':''}</span><span>${esc(o.t)}</span></button>`).join('')}</div>`;return}
   if(CM.say){const L=CM.say.lines[CM.say.i],who=L[0]?CNPCBY[L[0]]:null;el.innerHTML=`<div class="cdlg ${who?'':'nar'}" data-act="camp" data-v="adv">${who?`<div class="cport">${cPort(L[0])}</div>`:''}<div><div class="cwho">${who?esc(who.n):''}</div><div class="ctxt" id="ctxt">${esc(L[1].slice(0,CM.say.ch))}</div></div><span class="cmore" id="cmore" style="visibility:${CM.say.ch>=L[1].length?'visible':'hidden'}">▼</span></div>`;return}
   if(CM.menu){el.innerHTML=campMenuV();return}
   el.innerHTML='';
@@ -1643,7 +1643,7 @@ function campOv(){const el=document.getElementById('cov');if(!el)return;campHUD(
 function campMenuV(){const c=cS(),bag=cBag(),tab=CM.menu.tab,items=Object.keys(CITEMS).filter(cHas),left=Object.keys(CITEMS).length-items.length;
   const body=tab==='bag'?(items.length?items.map((k,i)=>{const it=CITEMS[k],on=cEq(k);return `<div class="citem ${CM.mi===i?'sel':''}"><span class="cic">${spr(it.s,it.c)}</span><div><b>${esc(it.n)}</b>${on?' <span class="good">· equipped</span>':''}<div class="dim">${esc(it.d)}</div></div><button class="btn ${on?'':'gold'}" data-act="camp" data-v="eq:${k}" id="ceq-${k}">${on?'UNEQUIP':'EQUIP'}</button></div>`}).join(''):'<p class="dim">* Your bag is empty. It is a very nice bag, though.</p>')+`<p class="dim" style="margin:8px 0 0">Equipped ${bag.eq.length}/${cSlots()}${cSlots()<3?' (3 slots once you reach any spring semester)':''}. Items only work in campaign matches. ${left} item${left===1?'':'s'} still out there.</p>`
    :QL().map(q=>{const i=c[QK()][q.id]||0,d=i>=q.steps.length,n=CNPCBY[q.steps[Math.min(i,q.steps.length-1)].npc];return `<div class="cql ${d?'done':''}"><b>${d?'✔':i?'…':'·'} ${esc(q.name)}</b> <span class="dim">${d?'solved':i?`step ${i+1}/3 · talk to ${esc(n.n)}`:'not started'}</span></div>`}).join('')
-     +`<div class="cql"><b>${Object.keys(STU()).every(k=>c[BK()][k])?'✔':'·'} Student duels</b> <span class="dim">${Object.keys(STU()).filter(k=>c[BK()][k]).length}/${Object.keys(STU()).length} won</span></div><div class="cql"><b>${c['won'+SEM()]?'✔':'·'} ${SEM()===2?'Spring':'Fall'} final</b> <span class="dim">${cDoneN()>=10?(c['won'+SEM()]?'passed':'the LAW SCHOOL is open'):'opens when all 10 problems are solved'}</span></div>`;
+     +`<div class="cql"><b>${Object.keys(STU()).every(k=>c[BK()][k])?'✔':'·'} Student duels</b> <span class="dim">${Object.keys(STU()).filter(k=>c[BK()][k]).length}/${Object.keys(STU()).length} won</span></div><div class="cql"><b>${c['won'+SEM()]?'✔':'·'} ${SEM()===2?'Spring':'Fall'} final</b> <span class="dim">${cDoneN()>=10?(c['won'+SEM()]?'passed':'the LAW SCHOOL is open'):'opens when all 10 problems are solved'}</span></div>`+(REG().arcSum?REG().arcSum():'');
   return `<div class="cmenu"><div class="row" style="margin:0 0 10px"><button class="btn ${tab==='bag'?'gold':''}" data-act="camp" data-v="tab:bag" id="ctab-bag">BAG</button><button class="btn ${tab==='q'?'gold':''}" data-act="camp" data-v="tab:q" id="ctab-q">QUESTS</button><button class="btn" data-act="camp" data-v="close" id="cclose">CLOSE ✕</button></div>${body}</div>`}
 
 /* ---------- dialogue (Undertale style) ---------- */
@@ -1819,7 +1819,7 @@ function campDraw(ts){const cv=document.getElementById('cv');if(!cv)return;const
   const ents=REG().npcs.filter(cHere).map(n=>{const p=NP()[n.id];let ex=p.x,ey=p.y,mv=false;if(p.mv){const k=Math.min(1,p.mv.t/p.mv.d);ex=p.mv.fx+(p.x-p.mv.fx)*k;ey=p.mv.fy+(p.y-p.mv.fy)*k;mv=true}return {n,p,x:ex,y:ey,mv}});
   ents.push({me:1,x:px,y:py});ents.sort((a,b)=>a.y-b.y);
   for(const e of ents){const sx=Math.round((e.x-camX)*CT),sy=Math.round((e.y-camY)*CT);if(sx<-16||sy<-20||sx>cv.width||sy>cv.height)continue;
-    if(e.me){const fr=CM.mov&&!CM.mov.slide?Math.floor(CM.mov.t/75)%2:-1;g.fillStyle='rgba(0,0,0,.35)';g.fillRect(sx+3,sy+13,10,2);cSpr(g,ICONS[prof().icon],COLORS[prof().color],sx,sy-1-(fr===1?1:0),c.dir==='left',fr)}
+    if(e.me){const fr=CM.mov&&!CM.mov.slide?Math.floor(CM.mov.t/75)%2:-1;g.fillStyle='rgba(0,0,0,.35)';g.fillRect(sx+3,sy+13,10,2);cSpr(g,ICONS[prof().icon],S.campGold?'#ffbf00':COLORS[prof().color],sx,sy-1-(fr===1?1:0),c.dir==='left',fr);if(S.campGold&&(Math.floor(ts/260)%5)<2){g.fillStyle='#fff6c0';const k=Math.floor(ts/260)%4;g.fillRect(sx+[1,13,3,12][k],sy+[1,3,10,9][k],2,2)}}
     else{const n=e.n,p=e.p,fr=e.mv?Math.floor(p.mv.t/(Math.min(180,(n.spd||320)/2)))%2:-1,bob=e.mv?(fr===1?1:0):Math.floor(ts/600+n.x)%2;
       if(n.swim){g.fillStyle=n.swim===2?'#5fc9c9':'#2d6cc0';g.fillRect(sx,sy+10,16,6);g.fillStyle=n.swim===2?'#bff0ee':'#5d9be0';g.fillRect(sx+2+Math.floor(ts/300)%4,sy+11,6,1)}else{g.fillStyle='rgba(0,0,0,.35)';g.fillRect(sx+3,sy+13,10,2)}
       cSpr(g,n.s,n.c,sx,sy-bob,p.dir==='left',fr);
@@ -1876,7 +1876,7 @@ function cTile(g,t,x,y,sx,sy,ts){
 // interiors; dg = the classroom has become a dungeon
 function cTileIn(g,t,x,y,sx,sy,ts,dg,th){
   const h=cHash(x,y),R=(c,a,b,w,hh)=>{g.fillStyle=c;g.fillRect(sx+a,sy+b,w,hh)};
-  if(th==='ice'&&cTileIce(g,t,x,y,sx,sy,ts,dg,R,h))return;
+  if(th==='ice'&&cTileIce(g,t,x,y,sx,sy,ts,dg,R,h))return;if(th==='arc'&&cTileArc(g,t,x,y,sx,sy,ts,dg,R,h))return;
   const floor=()=>{if(dg){R('#2a2433',0,0,16,16);R('#1d1826',0,(y%2)*8,16,1);R('#1d1826',(x%2)*8,0,1,16);if(h%5===0)R('#3a3247',(h>>3)%12+2,(h>>6)%12+2,3,1)}else{R('#b8875a',0,0,16,16);R('#a3744b',0,3,16,1);R('#a3744b',0,8,16,1);R('#a3744b',0,13,16,1);R('#a3744b',(h%4)*4,4,1,4);R('#c9976a',(h>>3)%12,10,3,1)}};
   const wallIn=()=>{if(dg){R('#1b1424',0,0,16,16);R('#120d19',0,5,16,1);R('#120d19',0,11,16,1);R('#120d19',(y%2)*8+3,0,1,5);if(x%4===2&&y===0){R('#5a3a1e',7,6,2,8);R(Math.floor(ts/120+x)%2?'#ff6a3d':'#ffd84a',6,2,4,5);R('rgba(255,106,61,.25)',2,0,12,14)}}else{R('#e9e0cf',0,0,16,16);R('#c3b79c',0,12,16,4);R('#a8987a',0,12,16,1);R('#d8cdb8',0,3,16,1)}};
   switch(t){
@@ -2069,6 +2069,8 @@ const TTUN=(()=>{const W=44,H=36,m=Array.from({length:H},()=>Array(W).fill('.'))
   [[9,7],[24,7],[31,15],[38,15],[11,13],[20,22],[17,30],[29,33],[1,30],[39,24],[26,20]].forEach(([x,y])=>{if(m[y][x]==='.')s(x,y,'x')});
   [[10,5],[26,6],[34,14],[2,24],[19,21],[24,21],[39,18],[16,22],[30,30]].forEach(([x,y])=>{if(m[y][x]==='.')s(x,y,'a')});
   [[6,6],[10,9],[15,7],[25,10],[34,17],[12,17],[18,21],[6,25],[13,30],[27,23],[38,26],[24,32],[40,22],[3,18],[16,14],[25,16],[19,12],[28,15]].forEach(([x,y])=>{if(m[y][x]==='.')s(x,y,',')});
+  // the Black Letter Arcade
+  f(31,13,42,18,'.');f(33,13,41,14,'N');f(33,15,41,16,'n');s(37,16,'D');f(37,17,37,18,'=');f(31,18,37,18,'=');s(39,17,'S');s(34,17,'l');s(40,17,'l');s(32,14,'A');s(42,15,'A');s(31,15,'x');
   return m})();
 const TMAPS={
  tundra:{kind:'tundra',t:TTUN,mus:'tundra',name:'TORTS TUNDRA',walk:'.,=iPB',slide:1,snow:1},
@@ -2490,7 +2492,7 @@ REGIONS.torts={key:'campT',name:'TORTS TUNDRA',course:'TORTS',world:'torts',maps
  block:{npc:'tyeti',q:'tyeti',at:[36,22],to:[37,21]},acc:[.89,.93],hint3:['towel','* (Down at the hot spring, someone is warming up a towel for you.)'],
  lockedNote:'“LECTURES RESUME WHEN EVERYONE IN TOWN HAS BEEN TREATED REASONABLY.”',
  intro:[[null,'* The train hisses to a stop in deep snow.'],[null,'* Cold air. Colder rules.'],[null,'* Welcome to the TORTS TUNDRA.'],[null,'* Watch your step. The ice is slippery, and everything here is somebody’s duty of care.'],['tguide','* Ahem. Over here, by the bonfire. I am THE RESTATEMENT. Talk to me.']],
- guide:n=>[[n.id,'* I am THE RESTATEMENT (SECOND) OF TORTS. Section 1: hello.'],[n.id,`* ${SEM()===2?'Spring':'Fall'} semester. Neighbors helped: ${cDoneN()} of 10.${cDoneN()>=10?' PROF. PIMENTEL’S LECTURE HALL is open, up north. Dress warmly.':' Look for a ! over their heads. Some live in the lodge, the cabin, and the igloo.'}`],[n.id,`* Students with a sword over their heads want to duel.${SEM()===2?' A new 3L is in the IGLOO.':''} The YETI guards the pass to the southeast.`],[n.id,'* On ice, you slide until something stops you. Rocks, fishing holes, and otters all count.'],[n.id,`* Equip up to ${cSlots()} items with X or ☰. Your bag is shared with Civ Pro Prefecture. The train goes back there from the platform.`]],
+ guide:n=>[[n.id,'* I am THE RESTATEMENT (SECOND) OF TORTS. Section 1: hello.'],[n.id,`* ${SEM()===2?'Spring':'Fall'} semester. Neighbors helped: ${cDoneN()} of 10.${cDoneN()>=10?' PROF. PIMENTEL’S LECTURE HALL is open, up north. Dress warmly.':' Look for a ! over their heads. Some live in the lodge, the cabin, and the igloo.'}`],[n.id,`* Students with a sword over their heads want to duel.${SEM()===2?' A new 3L is in the IGLOO.':''} The YETI guards the pass to the southeast.`],[n.id,'* On ice, you slide until something stops you. Rocks, fishing holes, and otters all count.'],[n.id,'* East of the plaza is the BLACK LETTER ARCADE. Each cabinet drills one concept. No notes. Perfect runs turn them gold.'],[n.id,`* Equip up to ${cSlots()} items with X or ☰. Your bag is shared with Civ Pro Prefecture. The train goes back there from the platform.`]],
  profNotYet:'* The lecture hall isn’t ready. Neither, I think, are you.',profLater:'* Take your time. Reasonable time, of course.',
  profAgain:[[PM,'* Back for another final? I admire the duty of care you show yourself.'],[PM,'* A retake, then. For practice. And for the ukulele solo.']],
  profPre:[[[PM,'* Ah, welcome. Sit anywhere. Not on that. That’s an icicle.'],[PM,'* The whole tundra says you’ve treated everyone reasonably. The Yeti even smiled.'],[PM,'* Your classmates are here. Everyone takes the same final.'],[PM,'* When I’m on a streak, I hum a little tune. It restores my stamina.'],[null,'* (PROF. PIMENTEL heals 1 life for each right answer during a streak, up to 5.)'],[PM,'* And a good streak shields me from a careless answer or two.'],[null,'* (The professor’s streak gives a shield, just like yours.)'],[PM,'* Shall we begin?']],
@@ -2515,6 +2517,276 @@ REGIONS.torts={key:'campT',name:'TORTS TUNDRA',course:'TORTS',world:'torts',maps
   if(map==='lodge'||map==='cabin'){const F={C:['* A cocoa bar. Marshmallows are complimentary. Liability is not.'],q:['* A shelf of trail guides and one very worn copy of the Restatement.'],E:['* A bunk bed. The top bunk has a sign: ASSUMPTION OF RISK.'],O:['* A woodstove. Warm. Very warm. Don’t touch. (Warning given.)']};if(F[t])return campSay(F[t].map(nar)),true}
   return undefined},
 };
+
+/* ================= CAMPAIGN: THE BLACK LETTER ARCADE (Torts Tundra) ================= */
+/* One machine per concept. 5 random questions from that machine's pool of 8.
+   A perfect 5/5 turns the machine gold. All gold: golden avatar + golden building. */
+(()=>{const pad=a=>{const r=a.map(x=>(x+'............').slice(0,12));while(r.length<12)r.push('............');return r.slice(0,12)};
+ SPR.raccoon=pad(['.XX......XX.','XoXX....XXoX','XXXXXXXXXXXX','XoooXXXXoooX','XoXoXXXXoXoX','XoooXooXoooX','.XXXXooXXXX.','..XXXXXXXX..','.XXXXXXXXXX.','XXXXXXXXXXXX','.XX.XXXX.XX.','.XX......XX.']);
+ SPR.joystick=pad(['....XXXX....','...XXXXXX...','...XXXXXX...','....XXXX....','.....XX.....','.....XX.....','.....XX.....','..XXXXXXXX..','.XXXXXXXXXX.','.XXXXXXXXXX.'])})();
+
+SONGS.arcade=[
+ {title:'Insert Coin Funk',bpm:116,swing:.1,bass:'slap',drums:'chill',arp:'16th',lw:'p25',lw2:'bell',aw:'keys',
+  bars:[['Dmaj7'],['Bm7'],['Gmaj7'],['A7'],['F#m7'],['Bm7'],['Em7',8,'A7',8],['Dmaj7']],
+  mel:'D6:2 F#6:2 A6:2 F#6:2 E6:4 D6:4|B5:2 D6:2 F#6:2 D6:1 C#6:1 B5:4 -:4|G5:2 B5:2 D6:2 F#6:2 E6:2 D6:2 B5:4|C#6:2 E6:2 G6:4 A6:2 G6:2 E6:4|F#6:1 G6:1 A6:2 C#7:4 A6:2 F#6:2 E6:4|D6:2 B5:2 F#5:2 B5:2 D6:4 F#6:4|G6:2 F#6:2 E6:2 D6:2 C#6:2 E6:2 A6:4|A6:2 F#6:2 D6:8 -:4'},
+];
+SONGS.arcplay=[
+ {title:'Five Questions, No Continues',bpm:168,swing:0,bass:'slap',drums:'battle',arp:'16th',lw:'p12',lw2:'p50',
+  bars:[['Em9'],['Cmaj7'],['Am7'],['B7'],['Em9'],['Gmaj7'],['Am7',8,'B7b9',8],['Em9']],
+  mel:'E6:1 G6:1 B6:2 E6:1 G6:1 B6:2 A6:2 G6:2 F#6:4|E6:2 C6:2 G5:2 C6:2 E6:4 G6:4|A6:1 G6:1 E6:2 C6:2 E6:2 A5:4 C6:4|D#6:2 F#6:2 A6:2 B6:2 F#6:4 D#6:4|E6:1 F#6:1 G6:1 A6:1 B6:4 G6:2 E6:2 B5:4|D6:2 G6:2 B6:2 D7:2 B6:2 G6:2 D6:4|C6:2 E6:2 A6:2 G6:2 F#6:2 D#6:2 B5:4|E6:4 B5:2 E6:2 G6:4 E6:4'},
+];
+
+/* ---------- the machines: [question, correct, wrong, wrong, wrong, explanation] ---------- */
+const TARC=[
+{id:'pfn',n:'PRIMA FACIE NEGLIGENCE',g:'ELEMENT QUEST',q:[
+ ['Which is NOT an element of prima facie negligence?','Intent to harm','A duty of care','Breach of that duty','Actual damages','Negligence is duty, breach, causation (actual and proximate), and damages. Intent belongs to the intentional torts.'],
+ ['The four elements of a negligence claim are:','Duty, breach, causation, damages','Act, intent, causation, damages','Duty, breach, intent, and actual harm','Duty, notice, causation, injury','Duty, breach, causation (actual + proximate), damages.'],
+ ['A driver runs a red light and nearly hits a pedestrian, who jumps aside unhurt. Her negligence claim fails on:','Damages','Duty','Breach','Actual cause','Negligence requires actual injury. There are no nominal damages for a near miss.'],
+ ['Plaintiff proves the defendant was careless, but the injury would have happened anyway. Which element fails?','Actual cause','Duty','Breach','Proximate cause','If the harm would have happened without the carelessness, there is no but-for (actual) cause.'],
+ ['Which element asks whether the defendant acted as a reasonably prudent person would?','Breach','Duty','Proximate cause','Damages','Breach compares the defendant’s conduct to the reasonable person standard.'],
+ ['Which element is usually decided by the judge as a question of law?','Duty','Breach','Actual cause','Damages','Duty is a question of law. Breach and causation are usually fact questions for the jury.'],
+ ['Which element limits liability to harms within the foreseeable scope of the risk?','Proximate cause','Actual (but-for) cause','Duty','Breach of duty','Proximate cause cuts off liability for unforeseeable kinds of harm or plaintiffs.'],
+ ['D owed a duty, breached it, and caused harm, but the harm was a bizarre, unforeseeable kind. Which element likely fails?','Proximate cause','Actual cause','Duty of care owed','Damages','A freakish, unforeseeable type of harm falls outside the scope of the risk: no proximate cause.'],
+]},
+{id:'ipers',n:'BATTERY, ASSAULT & CO.',g:'PUNCH-OUT PRIMA FACIE',q:[
+ ['Battery requires an intentional act that causes:','Harmful or offensive contact','A harmful contact only','Apprehension of imminent contact','Severe emotional distress','Battery: intent + harmful or offensive contact with the plaintiff’s person (or something closely connected to it).'],
+ ['Which is NOT an element of assault?','Actual physical contact','Intent','Reasonable apprehension','An imminent contact threatened','Assault needs no touching, only reasonable apprehension of an imminent harmful or offensive contact.'],
+ ['A says, “Next week, I’ll punch you.” Assault likely fails because the threat lacks:','Imminence','Intent','Apprehension of anything','A harmful character','A threat of future harm isn’t imminent, so it isn’t assault.'],
+ ['False imprisonment requires all of these EXCEPT:','Confinement lasting over an hour','Intent to confine','A bounded area','Plaintiff aware of it or harmed by it','Any duration counts. Elements: intent, confinement in a bounded area, awareness or harm.'],
+ ['A store locks one door, but an obvious, safe exit stays open. False imprisonment?','No, the area isn’t bounded','Yes, any locked door counts','Yes, if the plaintiff felt trapped','No, stores are always privileged','A known, reasonable means of escape means there is no bounded confinement.'],
+ ['IIED elements are intent or recklessness, causation, severe distress, and:','Outrageous conduct','Physical injury','A physical touching','The defendant’s presence','IIED requires extreme and outrageous conduct, beyond all bounds of decency.'],
+ ['Transferred intent classically applies among which torts?','The five old trespass torts','All torts, including negligence','Only battery and assault','IIED and defamation','Battery, assault, false imprisonment, trespass to land, and trespass to chattels.'],
+ ['Which special rule applies to common carriers and innkeepers under IIED?','Liability for gross insults','Immunity from all IIED claims','Liability only for physical injuries','Liability only for intentional touching','Carriers and innkeepers can be liable to patrons for gross insults, even if not truly outrageous.'],
+]},
+{id:'iprop',n:'PROPERTY TORTS',g:'TRESPASS TETRIS',q:[
+ ['Trespass to land requires:','Intentional physical entry','Damage to the land','Knowing the land is someone else’s','Entry after a warning','Intent to enter is enough. No damage or knowledge of ownership is required.'],
+ ['A careful golfer’s slice lands a ball on a neighbor’s lawn. Trespass to land?','No, no intent to enter','Yes, any physical entry at all counts','Yes, objects always count as entry','No, golf balls are too small','Without intent (or substantial certainty) to enter, there’s no intentional trespass.'],
+ ['Unlike trespass to land, trespass to chattels requires proof of:','Actual harm or dispossession','Intent to interfere','A chattel','Substantial certainty of harm','Trespass to land is actionable without harm. Trespass to chattels needs actual damage or dispossession.'],
+ ['Which is NOT a Restatement factor for conversion?','Whether the owner insured it','Extent and duration of control','The defendant’s intent','Harm done to the chattel','Factors include extent and duration of control, intent, good faith, harm, and inconvenience.'],
+ ['A borrows B’s car for an hour without permission and returns it unharmed. Best claim?','Trespass to chattels','Conversion of the car','Trespass to land','Battery','A brief, harmless interference is trespass to chattels, not conversion.'],
+ ['The usual remedy for conversion is:','The chattel’s full value','Cost of repair only','Nominal damages','Repair costs plus a statutory penalty','Conversion works as a forced sale: the defendant pays full value at the time of conversion.'],
+ ['A buys a stolen ring in good faith from a thief. Is A liable to the true owner for conversion?','Yes, good faith is no defense','No, she paid for it','No, only the thief is liable','Only if she knew it was stolen','Conversion needs only intent to exercise dominion. A good-faith buyer from a thief is liable.'],
+ ['Is a reasonable mistake about ownership a defense to trespass to land?','No, intent to enter is enough','Yes, if the mistake was reasonable','Yes, always','Only for government officers','Intent goes to entering, not to knowing whose land it is.'],
+]},
+{id:'idef',n:'INTENTIONAL TORT DEFENSES',g:'PRIVILEGE PINBALL',q:[
+ ['Which is NOT a defense to an intentional tort?','Comparative fault','Defense of property','Consent','Necessity','Comparative fault generally doesn’t reduce liability for intentional torts.'],
+ ['Consent is invalid if obtained by fraud going to:','The essential nature of the act','Any collateral matter, however minor','The price paid','The time of day','Fraud about the essential nature of the invasion vitiates consent. Collateral fraud doesn’t.'],
+ ['Self-defense permits:','Reasonable force to meet the threat','Retaliation after the threat has ended','Any force once attacked','Force only after retreating','Force must be reasonably necessary against a reasonably perceived threat.'],
+ ['Deadly force to protect property alone is:','Never privileged','Allowed with a warning sign','Allowed at night','Allowed for valuable property','Katko v. Briney: no force likely to cause death or serious harm just to protect property.'],
+ ['Public necessity (razing a house to stop a citywide fire) is:','A complete privilege','A partial privilege: pay damages','Not a defense at all','Only available to police','Public necessity is complete. The actor owes nothing (though takings law may apply to government).'],
+ ['Private necessity is incomplete because the actor:','Must pay for actual harm','Can’t enter at all','Must ask a court first','Is liable for punitive damages','Vincent v. Lake Erie: you may use the property, but you pay for the damage.'],
+ ['Recapturing a chattel by force is allowed when:','In hot pursuit, reasonably','At any time, with whatever force needed','Only with a court order','Only by the police','Reasonable force in fresh pursuit after wrongful taking.'],
+ ['The shopkeeper’s privilege requires:','Reasonable suspicion, time, and manner','Certainty of theft and a written policy','A police officer present','A written confession','Detention must be on reasonable grounds, for a reasonable time, in a reasonable manner.'],
+]},
+{id:'duty',n:'DUTY',g:'DUTY CALLS',q:[
+ ['Under traditional premises rules, an invitee is owed:','Reasonable care, including inspection','Only a warning of known, concealed traps','No duty at all','Only avoidance of willful harm','Invitees get reasonable care, including a duty to inspect for and fix or warn of dangers.'],
+ ['A licensee (social guest) is owed:','A warning of known hidden dangers','Inspection of the whole premises','Nothing beyond avoiding wanton harm','The same duty as an invitee','Licensees must be warned of concealed dangers the owner knows about.'],
+ ['The attractive nuisance doctrine protects which trespassers?','Children','Adults at night','Burglars','Known adult trespassers','Child trespassers drawn by an artificial condition they can’t appreciate.'],
+ ['Generally there is no duty to rescue, unless:','There’s a special relationship','The defendant is a trained professional','The rescue would be easy','The victim is a neighbor','Exceptions include special relationships, creating the peril, and voluntarily undertaking a rescue.'],
+ ['Someone who voluntarily begins a rescue must:','Act with reasonable care','Finish it no matter the danger to themselves','Call the police first','Get written consent','Once you undertake to help, you must use reasonable care and not leave the victim worse off.'],
+ ['Under the zone of danger test, a NIED plaintiff must:','Be at risk of physical impact','Be a close relative of the victim','Witness the injury','Suffer a physical touching','The plaintiff must have been in danger of physical harm herself.'],
+ ['Thing v. La Chusa bystander recovery requires a close relative, presence at the scene, and:','Perceiving the injury as it happens','Physical injury to the plaintiff herself','Being in the zone of danger','A written medical diagnosis','The relative must be present and aware the injury is happening, and suffer serious distress.'],
+ ['Tarasoff held that a therapist may owe a duty to:','Protect an identified victim','Anyone the patient might meet','Every patient’s family','Nobody outside the patient','When a patient poses a serious danger to an identifiable victim, the therapist must take reasonable steps to protect.'],
+]},
+{id:'breach',n:'BREACH',g:'HAND FORMULA HERO',q:[
+ ['Under the Hand formula, the defendant is negligent if:','B < P × L','B > P × L','P > B × L','L < B × P','United States v. Carroll Towing: failing a precaution whose burden is less than probability times loss is negligent.'],
+ ['In the Hand formula, B stands for:','Burden of precautions','Benefit to the defendant’s business','Breach of duty','Blameworthiness','B is the burden (cost) of taking adequate precautions.'],
+ ['Industry custom, under The T.J. Hooper, is:','Evidence of care, not conclusive','Conclusive proof that care was exercised','Irrelevant','Binding on the jury','A whole industry can lag behind. Custom is evidence only.'],
+ ['Negligence per se requires the plaintiff to be in the protected class and:','Suffer the type of harm targeted','Prove the defendant had read the statute','Show a criminal conviction','Show the statute is new','The statute must aim to protect this class from this kind of harm.'],
+ ['Res ipsa loquitur requires that the accident usually means negligence and:','The defendant controlled the instrumentality','Eyewitness testimony about exactly what went wrong','A statutory violation','Expert testimony','Byrne v. Boadle: the thing speaks for itself when the defendant had control.'],
+ ['Medical malpractice breach is usually measured by:','Professional custom','The reasonable person','The Hand formula','The patient’s expectations','Doctors are held to the customary practice of their profession.'],
+ ['A child doing a child’s activity is held to the standard of:','A child of like age and experience','The adult reasonable person standard','No standard at all','Strict liability','Children get a child standard, except for dangerous adult activities.'],
+ ['For a blind defendant, breach asks what would be done by:','A reasonable blind person','A reasonable sighted person','The defendant personally','A jury member','Physical disabilities are taken into account. Mental conditions generally aren’t.'],
+]},
+{id:'cause',n:'ACTUAL CAUSE',g:'BUT-FOR BLASTER',q:[
+ ['The usual test for actual cause is:','But-for','Foreseeability','Directness','Reasonable person','Would the harm have happened but for the defendant’s conduct?'],
+ ['Two fires, each enough alone to destroy a house, merge and burn it. Causation test?','Substantial factor','But-for','Foreseeability','Last clear chance doctrine','With multiple sufficient causes, each is a substantial factor even though neither is a but-for cause.'],
+ ['Summers v. Tice (two hunters, one pellet) shifts to the defendants the burden to prove:','Who didn’t cause it','That the plaintiff was negligent too','Duty','Damages','Alternative liability: each negligent hunter must prove he wasn’t the cause.'],
+ ['Market share liability (Sindell) applies when:','Fungible products, unknown maker','Two defendants act together in concert','The product had a warning','Only one maker exists','For identical products where the maker can’t be identified, liability tracks market share.'],
+ ['Loss of chance doctrine applies mainly in:','Medical malpractice','Car accidents','Defamation','Intentional trespass cases','Patients can recover for a reduced chance of survival caused by malpractice.'],
+ ['Defendants acting in concert (like drag racers) are:','Jointly liable for the harm','Each liable for only half','Never liable','Liable only if they hit someone','Concerted action makes each liable for the harm caused by the joint venture.'],
+ ['Who bears the burden of proving actual cause?','The plaintiff','The defendant','The judge','Neither party','The plaintiff proves causation by a preponderance, unless a burden-shifting doctrine applies.'],
+ ['A pool has no lifeguard as required; a swimmer drowns silently at night, when no guard would have been on duty anyway. Which element fails?','Actual cause','Duty','Proximate cause','Damages','A guard wouldn’t have been there, so the missing guard wasn’t a but-for cause.'],
+]},
+{id:'prox',n:'PROXIMATE CAUSE',g:'PALSGRAF PINBALL',q:[
+ ['Under Cardozo’s Palsgraf majority, duty runs only to:','A foreseeable plaintiff','Anyone harmed by a direct causal chain','Anyone nearby','Relatives of the defendant','The plaintiff must be within the zone of foreseeable danger.'],
+ ['Andrews’ Palsgraf dissent favored:','A duty owed to the world','A duty only to foreseeable plaintiffs','No duty at all','Strict liability for railroads','Andrews: everyone owes a duty to the world at large. Directness and policy limit liability.'],
+ ['Wagon Mound No. 1 rejected Polemis and limited liability to:','Foreseeable types of harm','Every direct consequence, however odd','Intended harm','All harm caused','Liability extends only to the type of harm that was foreseeable.'],
+ ['The eggshell plaintiff rule means:','The extent needn’t be foreseeable','Fragile plaintiffs recover nothing extra at all','Only foreseeable extent is owed','Plaintiffs must disclose conditions','If the type of harm is foreseeable, the defendant pays for its full extent.'],
+ ['An intervening act is superseding (it cuts off liability) when it is:','Unforeseeable and extraordinary','Ordinary medical malpractice afterward','Negligent','Foreseeable','Foreseeable intervening acts, even negligent ones, don’t break the chain.'],
+ ['A rescuer is hurt saving someone D negligently endangered. Is the rescuer a foreseeable plaintiff?','Yes, danger invites rescue','No, rescuers assume the risk','No, rescue is a superseding cause','Only professional rescuers','Wagner v. International Railway: danger invites rescue.'],
+ ['D negligently injures P, and P’s doctor negligently makes it worse. D is:','Liable for the worsened harm too','Liable only for the original harm','Not liable at all','Liable only if D chose the doctor','Negligent medical treatment is a foreseeable intervening cause.'],
+ ['The scope of the risk test asks whether the harm was:','The kind that made it negligent','Directly caused, however unexpected it was','Intentional','Serious','Liability covers the harms whose risk made the conduct negligent in the first place.'],
+]},
+{id:'ndef',n:'NEGLIGENCE DEFENSES',g:'FAULT FIGHTER',q:[
+ ['Under traditional contributory negligence, a plaintiff 1% at fault recovers:','Nothing','99%','50%','Everything','Contributory negligence was a complete bar.'],
+ ['Last clear chance lets a contributorily negligent plaintiff recover if:','D had the last chance to avoid harm','P’s negligence was only slight compared to D’s','P was a child','D was insured','It softened the contributory negligence bar.'],
+ ['Modified comparative fault (barred at 51%+): P is 50% at fault; damages $100,000. Recovery?','$50,000','$0','$100,000','$49,000','At 50%, P isn’t barred, so damages are reduced by her share.'],
+ ['Modified comparative fault (barred at 50%+): P is 50% at fault; damages $100,000. Recovery?','$0','$50,000','$100,000','$25,000','In a 50% bar state, a plaintiff whose fault equals the defendant’s recovers nothing.'],
+ ['Express assumption of risk is:','An agreement to accept the risk','Implied entirely from the plaintiff’s conduct','Never enforceable','The same as consent to battery','A written or oral agreement releasing the defendant.'],
+ ['Primary implied assumption of risk (a fan hit by a foul ball) means:','No duty for inherent risks','D acted recklessly','P was contributorily negligent','D owes a heightened duty','The defendant has no duty to protect against risks inherent in the activity.'],
+ ['In most comparative fault states, secondary implied assumption of risk is:','Folded into comparative fault','A complete bar','Abolished, with no effect whatsoever','Only for children','It becomes part of the plaintiff’s comparative share.'],
+ ['Releases (exculpatory agreements) are usually unenforceable for:','Reckless or intentional conduct','Ordinary negligence in recreational activities','Adults','Signed contracts','Public policy bars releasing intentional or reckless misconduct (and some essential services, per Tunkl).'],
+]},
+{id:'strict',n:'STRICT LIABILITY',g:'BLAST ZONE',q:[
+ ['Owners of wild animals are:','Strictly liable','Liable only if negligent','Never liable','Liable only after a first attack','Strict liability for harm from the animal’s dangerous propensities.'],
+ ['For a domestic animal, strict liability requires:','Known dangerous propensities','Proof that the owner was careless','Any bite at all','A leash law violation','The owner must know (or have reason to know) of the animal’s abnormal dangerous tendency.'],
+ ['Which is NOT a §520 factor for abnormally dangerous activities?','The defendant’s wealth','High degree of risk','Likely serious harm','Risk not eliminated by care','Factors: risk, severity, inability to eliminate with care, uncommon usage, location, and value vs. danger.'],
+ ['§520 also asks whether the activity is:','Uncommon, and suited to its location','Licensed and advertised to the public','Profitable','Approved by neighbors','Common usage and appropriateness of location weigh against strict liability.'],
+ ['A classic abnormally dangerous activity:','Blasting','Driving a car on the highway','Running a bakery','Mowing a lawn','Blasting is the textbook example.'],
+ ['Is the defendant’s use of all possible care a defense to strict liability for blasting?','No','Yes','Only extreme care','Only with a permit','Care is irrelevant. That’s what makes it strict.'],
+ ['Strict liability covers only harm that:','Flows from the abnormal risk','Occurs within a mile of the site','Is intentional','Is reported to police','Foster v. Preston Mill: frightened mink weren’t the risk that made blasting dangerous.'],
+ ['When livestock trespasses onto a neighbor’s land, the owner is usually:','Strictly liable','Liable only if negligent in fencing','Never liable','Liable only at night','Owners of trespassing livestock are traditionally strictly liable for the damage.'],
+]},
+{id:'prod',n:'PRODUCTS LIABILITY',g:'DEFECT DETECTOR',q:[
+ ['The three types of product defect are:','Manufacturing, design, warning','Manufacturing, design, and price-gouging','Design, price, marketing','Warning, color, packaging','Manufacturing defects, design defects, and inadequate warnings.'],
+ ['The consumer expectations test asks whether the product was:','More dangerous than consumers expect','Made with the care of a reasonable maker','Cheaper than rivals','Popular','Dangerous beyond what an ordinary consumer would contemplate.'],
+ ['The Restatement (Third) risk-utility test for design defect requires:','A reasonable alternative design','Proof of a careless mistake in making it','A recall','A consumer complaint','The plaintiff shows a feasible safer design would have reduced the risk.'],
+ ['A product departs from its maker’s own intended design. Defect type:','Manufacturing','Design','Inadequate warning','None','A product that differs from its intended design has a manufacturing defect.'],
+ ['Who can be strictly liable for a defective product?','Any commercial seller in the chain','Anyone who ever sold it, even casually','Only the manufacturer','Only the retailer','Strict products liability reaches every commercial seller, not casual sellers.'],
+ ['Misuse defeats a products claim only when it was:','Not reasonably foreseeable','Done by an adult who read the warning','Careless','Intentional','Foreseeable misuse must be designed or warned against.'],
+ ['A warning defect claim needs a warning that was:','Inadequate for a foreseeable risk','Shorter than a competitor’s warning','Printed in red','In English','Warnings must reasonably inform of foreseeable, non-obvious risks.'],
+ ['MacPherson v. Buick abolished the requirement of:','Privity','Actual causation of harm','Duty','Damages','A manufacturer owes a duty of care to foreseeable users, not just its direct buyers.'],
+]},
+{id:'nuis',n:'NUISANCE',g:'NEIGHBOR NOISE',q:[
+ ['Private nuisance is a substantial, unreasonable interference with:','Use and enjoyment of land','Exclusive possession of land','Reputation','A public right','Possession is trespass. Use and enjoyment is nuisance.'],
+ ['A physical invasion of exclusive possession (rocks landing on the land) is:','Trespass to land','Private nuisance','Public nuisance','Conversion','Physical entry interferes with possession: trespass.'],
+ ['Whether an interference is substantial is judged by:','A person of ordinary sensibilities','The actual plaintiff’s sensitivity','The defendant’s view','A unanimous jury','Hypersensitive plaintiffs don’t set the standard.'],
+ ['A public nuisance interferes with:','Rights common to the public','A single landowner’s enjoyment','Only government land','A family','For example, public health, safety, or a public road.'],
+ ['A private plaintiff can sue for public nuisance only with:','Special injury, different in kind','Slightly more injury than everyone else','A permit','The mayor’s approval','The harm must differ in kind, not just degree.'],
+ ['Coming to the nuisance is:','A factor, not a complete bar','A complete bar to any recovery','Irrelevant','A crime','Most courts weigh it as one factor.'],
+ ['Boomer v. Atlantic Cement awarded:','Damages instead of an injunction','An immediate injunction closing the plant','Nothing','Punitive damages','Permanent damages, since an injunction would close a major plant.'],
+ ['Spur v. Del Webb: the developer who came to the nuisance got an injunction but had to:','Pay the feedlot’s moving costs','Abandon the whole development project','Pay nothing','Close its homes','The court enjoined the feedlot but made the developer pay to move it.'],
+]},
+{id:'dign',n:'DEFAMATION & PRIVACY',g:'REPUTATION RUMBLE',q:[
+ ['Defamation elements: a defamatory statement, about the plaintiff, published, and:','Damages (or per se)','Intent to harm','Proof the speaker hated P','Truth','Damages are required unless the statement is libel or slander per se.'],
+ ['Publication means communication to:','At least one third person','A mass audience or newspaper','The plaintiff only','Everyone','Telling just one other person is publication.'],
+ ['Which is NOT slander per se?','Calling someone rude','Accusing of a serious crime','A loathsome disease','Unfitness in one’s business','The per se categories: crime, loathsome disease, business unfitness, and (traditionally) unchastity.'],
+ ['Truth is:','A complete defense','A partial defense only','No defense','A defense only for media','Substantial truth defeats a defamation claim.'],
+ ['Public officials and public figures must prove:','Actual malice','Negligence','Strict liability','Ill will','New York Times v. Sullivan and Curtis Publishing.'],
+ ['Actual malice means:','Knowing or reckless falsity','Spite, hatred, or ill will toward P','Negligence','Bad grammar','It’s about knowledge of falsity, not spite.'],
+ ['Which privacy tort does NOT require publicity?','Intrusion upon seclusion','Public disclosure of private facts','False light','Defamation','Intrusion is complete when the offensive intrusion happens.'],
+ ['Absolute privilege covers statements made:','In judicial proceedings','In private letters to friends','At work','At home','Statements in judicial and legislative proceedings are absolutely privileged.'],
+]},
+{id:'dmg',n:'DAMAGES & CO-DEFENDANTS',g:'JUDGMENT JACKPOT',q:[
+ ['Joint and several liability lets the plaintiff collect:','All of it from any one','Only each defendant’s share','Nothing from a broke defendant','Twice the judgment','The plaintiff can collect the whole judgment from any jointly liable defendant.'],
+ ['A defendant who paid more than its share can seek:','Contribution','Indemnity from the plaintiff','Punitive damages','A new trial','Contribution shifts part of the loss to other liable defendants.'],
+ ['Respondeat superior makes employers liable for employee torts:','Within the scope of employment','Committed anywhere, even on a frolic','Only if intentional','Only if the employer was there','Detours are inside the scope; frolics are outside.'],
+ ['Under the collateral source rule, insurance payments to the plaintiff are:','Not deducted from damages','Deducted dollar for dollar from damages','Doubled','Paid to the defendant','The defendant can’t benefit from the plaintiff’s own insurance (many states modify this by statute).'],
+ ['Punitive damages require:','Malice or reckless indifference','Ordinary negligence and a serious injury','A contract','Physical injury only','They punish and deter outrageous conduct.'],
+ ['The duty to mitigate means the plaintiff can’t recover for harm she:','Could reasonably have avoided','Didn’t report to the police in writing','Didn’t intend','Suffered at night','Unreasonable failure to mitigate reduces damages.'],
+ ['A hirer is generally NOT liable for an independent contractor’s negligence, except for:','Nondelegable duties','Any work done on the hirer’s land','Paid work','Big projects','Exceptions include nondelegable duties and inherently dangerous work.'],
+ ['Pain and suffering damages are:','Noneconomic damages','Economic damages like medical bills','Punitive damages','Nominal damages','Compensatory, but noneconomic.'],
+]},
+];
+TARC.forEach((m,i)=>{m.x=2+2*(i%7);m.y=i<7?1:5});
+
+/* ---------- the arcade interior ---------- */
+TMAPS.arcade={kind:'in',th:'arc',mus:'arcade',name:'THE BLACK LETTER ARCADE',door:[[37,16]],t:grid([
+ 'KKeeeeeeeeeeeeeKKKKK',
+ 'KkMkMkMkMkMkMkMkkkkK',
+ 'KkkkkkkkkkkkkkkkCCCK',
+ 'KkkkkkkkkkkkkkkkkkkK',
+ 'KkkkkkkkkkkkkkkkkkkK',
+ 'KkMkMkMkMkMkMkMkkkkK',
+ 'KkkkkkkkkkkkkkkkkkzK',
+ 'KkkkkkkkkkkkkkkkkkkK',
+ 'KzkkkkkkkrrkkkkkkkzK',
+ 'KkkkkkkkkrrkkkkkkkkK',
+ 'KKKKKKKKKXXKKKKKKKKK'])};
+const arcSt=()=>{const c=cS();return c.arc=c.arc||{}};
+const arcGold=m=>(arcSt()[m.id]||0)>=5;
+const arcN=()=>TARC.filter(arcGold).length;
+const arcAll=()=>{const a=(S.campT&&S.campT.arc)||{};return TARC.every(m=>(a[m.id]||0)>=5)};
+
+TNPC.push(
+ {id:'tpixel',n:'PIXEL',s:'raccoon',c:'#a8a8b8',map:'arcade',x:17,y:1,v:760},
+ {id:'thal',n:'HIGH SCORE HAL',s:'kid4',c:'#ff4df0',map:'arcade',x:5,y:7,v:300,route:[[3,7],[15,7]],spd:320,pause:1400});
+CNPCBY.tpixel=TNPC[TNPC.length-2];CNPCBY.thal=TNPC[TNPC.length-1];
+CNPCBY.tpixel.talk=n=>{const k=arcN(),T=TARC.length;
+ if(k<T)return campSay([[n.id,'* Welcome to the BLACK LETTER ARCADE! I’m PIXEL. I run the place. I also live here. Under the claw machine.'],
+  [n.id,'* Every cabinet tests ONE concept. Five questions a game. Free play, forever. The only currency here is memory.'],
+  [n.id,'* Clear a cabinet with zero mistakes and it turns GOLD.'],
+  [n.id,k?`* You’ve got ${k} of ${T} cabinets glowing. ${k>=T-3?'So close I can smell it. Smells like gold. And nachos.':'Keep going. Your outline is basically a high score table.'}`:'* Turn them ALL gold and I’ve got a very shiny prize behind this counter.']]);
+ campSay([[n.id,'* ...'],[n.id,'* Every. Single. Cabinet. GOLD.'],[n.id,'* You’ve memorized more black letter law than the Restatement’s own mother.'],[n.id,`* Prize counter’s open. ${S.campGold?'Want to take the gold back off? I’ll hold it for you.':'One GOLDEN AVATAR, coming right up.'}`]],
+  ()=>campAsk('PRIZE COUNTER','',[{t:S.campGold?'TURN MY AVATAR BACK TO NORMAL':'MAKE MY AVATAR GOLDEN'},{t:'NEVER MIND'}],i=>{
+   if(i!==0)return campSay([[n.id,'* The gold will be here. Gold is patient.']]);
+   S.campGold=!S.campGold;save();
+   campSay(S.campGold?[nar('* PIXEL dunks you in a vat of glitter. (It is mostly legal.)'),nar('* Your avatar is now GOLDEN, in every region.'),[n.id,'* Shine on, counselor.']]:[nar('* PIXEL buffs off the gold with a sleeve.'),[n.id,'* Back to factory settings. You can re-gold any time.']])}))};
+CNPCBY.thal.talk=n=>{const k=arcN(),T=TARC.length;
+ const L=k>=T?[[n.id,'* ...you got them ALL gold?'],[n.id,'* I’ve been here since orientation. I have NINE gold cabinets.'],[n.id,'* I’m not crying. It’s the screen glare.']]
+  :k>=7?[[n.id,`* ${k} gold cabinets? You’re on my leaderboard now. Second place. Behind me. For now.`],[n.id,'* Pro tip: PALSGRAF PINBALL hates people who say “directness” out loud.']]
+  :k>=1?[[n.id,'* Ooh, a gold cabinet. Look at you. Very elemental.'],[n.id,'* I once beat BUT-FOR BLASTER with my eyes closed. But for my eyes being closed, I’d have done it faster.']]
+  :[[n.id,'* HAL. High Score Hal. 3L. I put my initials on every machine in here.'],[n.id,'* My initials are H.A.L. My outline is 400 pages. My social life is a nominal damages award.'],[n.id,'* The machines don’t give partial credit. Neither does the exam. Neither does my landlord.']];
+ campSay(L)};
+
+/* ---------- playing a machine ---------- */
+let ARCRUN=null;
+function arcPlay(m){
+ campSay([nar(`* The cabinet blinks: ${m.g}.`),nar(`* Concept: ${m.n}.`),nar(arcGold(m)?'* It glows GOLD. You’ve already cleared it. Free play, for review.':`* Five questions. Answer all five correctly and it turns GOLD.${(arcSt()[m.id]||0)?` (Best so far: ${arcSt()[m.id]}/5.)`:''}`)],
+  ()=>campAsk(m.n,'',[{t:'PRESS START'},{t:'WALK AWAY'}],i=>{if(i!==0)return;
+   const qs=shuf(m.q.slice()).slice(0,5);ARCRUN={m,qs,i:0,right:0};CM.arc=1;CM.mus='arcplay';musSync();arcNext()}))}
+function arcNext(){const R=ARCRUN,m=R.m;
+ if(R.i>=R.qs.length)return arcEnd();
+ const [qq,a,w1,w2,w3,e]=R.qs[R.i],opts=shuf([{t:a,ok:true},{t:w1},{t:w2},{t:w3}]);
+ campAsk(qq,`${m.g} · ${R.i+1}/5 · ★ ${R.right}`,opts,(k,o)=>{R.i++;S.answered++;
+  if(o.ok){R.right++;S.right++;blip(880);setTimeout(()=>blip(1320),90);campSay([nar('* ★ CORRECT! '+e)],arcNext)}
+  else{blip(140);campSay([nar(`* ✖ MISS. Answer: ${a}.`),nar('* '+e)],arcNext)}})}
+function arcEnd(){const R=ARCRUN,m=R.m,st=arcSt(),was=arcGold(m),before=arcN();ARCRUN=null;CM.arc=0;
+ st[m.id]=Math.max(st[m.id]||0,R.right);save();CM.mus=cMapM().mus;musSync();
+ const L=[nar(`* GAME OVER. SCORE: ${R.right}/5.`)];
+ if(R.right===5&&!was){L.push(nar('* PERFECT! The cabinet flickers... and turns GOLD.'));blip(660);setTimeout(()=>blip(990),120);setTimeout(()=>blip(1320),240);
+  if(arcN()===TARC.length&&before<TARC.length)L.push(nar('* Every cabinet in the arcade is glowing gold.'),nar('* Outside, the whole building turns gold too.'),nar('* PIXEL is waving at you from the prize counter.'))}
+ else if(R.right===5)L.push(nar('* PERFECT again. The gold gets a little shinier.'));
+ else L.push(nar(was?'* Still gold. Reviews never hurt.':'* A perfect run turns it gold. Insert another coin? (It’s free.)'));
+ campSay(L)}
+
+/* ---------- tiles: building outside, neon inside ---------- */
+function cTileArc(g,t,x,y,sx,sy,ts,dg,R,h){
+ const m=TARC.find(q=>q.x===x&&q.y===y&&t==='M');
+ switch(t){
+  case 'k':R('#1a1030',0,0,16,16);if((x+y)%2===0){R('#2a1a4a',0,0,8,8);R('#2a1a4a',8,8,8,8)}if(h%5===0)R(['#ff4df0','#6ad6ff','#ffd84a'][h%3],(h>>3)%12+2,(h>>6)%12+2,2,1);return 1;
+  case 'K':R('#24123e',0,0,16,16);R('#1a0c2e',0,6,16,1);R(Math.floor(ts/400+x)%2?'#ff4df0':'#c03ab8',0,11,16,2);R('#6ad6ff',0,14,16,1);return 1;
+  case 'e':R('#24123e',0,0,16,16);R('#0b0618',0,2,16,10);{const on=(Math.floor(ts/180)+x)%4;R(['#ff4df0','#6ad6ff','#ffd84a','#5ee08f'][on],2,5,12,3);R('#ffffff',3+(x%3)*3,6,2,1)}R('#6ad6ff',0,14,16,1);return 1;
+  case 'M':{const gold=m&&arcGold(m),B=gold?'#e0b020':'#2a5bd7',L=gold?'#ffe47a':'#5c8bff',D=gold?'#a07810':'#1a3a9a';
+   R('#1a1030',0,0,16,16);R(D,2,0,12,16);R(B,3,0,10,15);R(L,3,0,10,3);R('#0b0618',4,4,8,6);
+   const f=Math.floor(ts/220+x*3)%4;R(gold?'#ffd84a':['#6ad6ff','#5ee08f','#ff4df0','#6ad6ff'][f],5,5+(f%3),6,1);R(gold?'#fff6c0':'#ffffff',5+(f*2)%5,8,2,1);
+   R(D,3,11,10,2);R('#ff4d6d',5,11,2,2);R('#ffd84a',9,11,1,1);R('#6ad6ff',11,11,1,1);
+   if(gold&&(Math.floor(ts/300)+x)%3===0)R('#ffffff',12,1,2,2);return 1}
+  case 'C':R('#1a1030',0,0,16,16);R('#3a2a5a',0,3,16,13);R('#5a4a8a',0,3,16,2);[['#ff9be1',1],['#6ad6ff',6],['#ffd84a',11]].forEach(([c,a])=>{R(c,a,0,4,4)});R('#ffffff',(x*5)%12+2,9,2,1);return 1;
+  case 'z':R('#1a1030',0,0,16,16);R('#6a4ab8',2,1,12,15);R('#9fe3ff',3,2,10,8);R('#ff9be1',4,7,3,3);R('#5ee08f',8,8,3,2);R('#ffd84a',6,6,2,2);R('#c0c8d8',7,2,1,3+(Math.floor(ts/300)%3));R('#2a1a4a',3,11,10,4);return 1;
+  case 'r':R('#1a1030',0,0,16,16);R('#ff4df0',1,1,14,14);R('#1a1030',3,3,10,10);R('#6ad6ff',5,5,6,6);return 1;
+  case 'X':R('#1a1030',0,0,16,16);R('#5ee08f',2,4,12,10);R('#1a1030',4,6,8,6);return 1;
+ }return 0}
+
+/* outside: the building (roof N, walls n), gold when every cabinet is gold */
+const _cTileT=cTileT;
+cTileT=function(g,t,x,y,sx,sy,ts){
+ const R=(c,a,b,w,hh)=>{g.fillStyle=c;g.fillRect(sx+a,sy+b,w,hh)},T=TTUN,up=y>0?T[y-1][x]:'C',gold=arcAll();
+ if(t==='N'){R(gold?'#d4a017':'#3a1e6a',0,0,16,16);R(gold?'#b8860b':'#2a1450',0,5,16,1);R(gold?'#b8860b':'#2a1450',0,11,16,1);if(up!=='N'){R('#f4f8fc',0,0,16,4);R('#f4f8fc',(x%4)*3+1,4,4,2)}
+  if(gold&&(Math.floor(ts/250)+x*7)%11===0)R('#ffffff',(x*5)%12+2,7,2,2);return}
+ if(t==='n'){const top=up==='N';R(gold?'#f0c040':'#2a1848',0,0,16,16);
+  if(top){R('#0b0618',0,2,16,11);const L='ARCADE',i=x-35;if(i>=0&&i<L.length){g.fillStyle=gold?'#fff6c0':(Math.floor(ts/300+i)%2?'#ff4df0':'#6ad6ff');g.font='bold 11px monospace';g.textAlign='center';g.textBaseline='middle';g.fillText(L[i],sx+8,sy+8);g.textAlign='left';g.textBaseline='alphabetic'}else R(gold?'#ffd84a':'#6ad6ff',2,6,12,1)}
+  else{R(gold?'#ffd84a':'#ff4df0',0,0,16,2);R(gold?'#fff0a0':'#6ad6ff',3,5,10,7);R(gold?'#f0c040':'#2a1848',7,5,2,7)}return}
+ if(t==='D'&&up==='n'){R(gold?'#f0c040':'#2a1848',0,0,16,16);R('#0b0618',2,1,12,15);R(gold?'#ffd84a':'#6ad6ff',3,2,10,13);R('#0b0618',7,2,2,13);R(gold?'#fff6c0':'#ff4df0',2,0,12,1);return}
+ return _cTileT(g,t,x,y,sx,sy,ts)};
+
+/* tile interactions in and around the arcade */
+const _ttile=REGIONS.torts.tile;
+REGIONS.torts.tile=(x,y,t,map)=>{
+ if(map==='arcade'){
+  if(t==='M'){const m=TARC.find(q=>q.x===x&&q.y===y);if(m){arcPlay(m);return true}}
+  const F={e:['* A neon marquee: BLACK LETTER ARCADE. ELEMENTS! FACTORS! NO NOTES!'],z:['* A claw machine full of plush casebooks. The claw is very weak. It has no duty to grab anything.'],C:['* The prize counter. A sign: ALL GOLD = GOLDEN YOU.'],K:['* The wall hums with neon.']};
+  if(F[t])return campSay(F[t].map(nar)),true;return undefined}
+ if(map==='tundra'){
+  if(t==='S'&&x===39&&y===17)return campSay([nar('* THE BLACK LETTER ARCADE. FREE PLAY.'),nar('* ONE CONCEPT PER CABINET. NO NOTES ALLOWED. (THIS IS ALSO TRUE OF YOUR EXAM.)')]),true;
+  if(t==='N'||t==='n')return campSay([nar(arcAll()?'* The arcade glows solid gold. You did that.':'* The arcade hums. Something inside is going “bloop.”')]),true}
+ return _ttile(x,y,t,map)};
+REGIONS.torts.arcSum=()=>`<div class="cql"><b>${arcN()===TARC.length?'✔':'·'} Black Letter Arcade</b> <span class="dim">${arcN()}/${TARC.length} cabinets gold</span></div>`;
+
+/* neon styling for the arcade question box (injected so only game.js changes) */
+(()=>{const st=document.createElement('style');st.textContent=`.cask.arc{background:#0b0820;border:2px solid #ff4df0;box-shadow:0 0 12px rgba(255,77,240,.55),inset 0 0 18px rgba(106,214,255,.2);padding:8px}
+.cask.arc .cq small{color:#6ad6ff;text-shadow:0 0 6px #6ad6ff}.cask.arc .copt{border-color:#3a2a7a;background:#120c2e}.cask.arc .copt.on{border-color:#ffd84a;box-shadow:0 0 8px rgba(255,216,74,.6)}.cask.arc .copt .ht{color:#6ad6ff}`;document.head.appendChild(st)})();
 
 /* ================= boot ================= */
 (async function boot(){
