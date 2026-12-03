@@ -549,7 +549,7 @@ function render(){
 }
 const onlineBadge=()=>onState==='on'?'<span class="good">● ONLINE</span>':onState==='connecting'?'<span class="dim">○ connecting…</span>':onState==='error'?'<span class="bad">● online unavailable</span>':'<span class="dim">○ offline</span>';
 const MENU=[['STORY MODE','story'],['VS MODE','vs'],['CAMPAIGN · BETA','camp'],['LEADERBOARDS','boards'],['PROFILE','profile'],['RECORDS','records'],['SETTINGS','settings']];
-const BUILD='build 23 · Nov 30';
+const BUILD='build 24 · Dec 3';
 function titleV(){
   return `<div class="home"><div class="homeL"><div class="title"><div class="potato">${SPUD()}</div><div class="tblock"><h1>HOT <span class="h">POTATO</span>,<br>ESQ.</h1></div><p class="flav">${FLAV[flavI]}</p>
   <nav class="menu">${MENU.map((m,i)=>`<button class="mi ${i===menuI?'on':''}" data-act="menu" data-v="${m[1]}" id="mi-${m[1]}">${m[0]}</button>`).join('')}</nav>
@@ -602,7 +602,7 @@ const meNarr=p=>isMe(p)&&!(G&&G.net);
 const spd=()=>S.settings.speed*(G&&G.spectate?3:1);
 const alive=()=>G.players.filter(p=>p.alive);
 function nextAlive(i){const n=G.players.length;for(let k=1;k<=n;k++){const j=(i+k)%n;if(G.players[j].alive)return j}return i}
-function gameTopics(){if(G.camp)return topicsFor(G.camp.world||'cp').filter(t=>!G.camp.topics||G.camp.topics.includes(t.id));const w=G.mode==='story'?G.world:'cp';return topicsFor(w)}
+function gameTopics(){if(G.camp)return topicsFor(G.camp.world||'cp').filter(t=>!G.camp.topics||G.camp.topics.includes(t.id));if(G.mode!=='story')return (G.worlds||['cp']).flatMap(w=>topicsFor(w));return topicsFor(G.world)}
 function newTopic(){if(G&&G.camp)campTopic();
   const all=gameTopics(),ts=all.filter(t=>!G.recent.includes(t.id)),t=pick(ts.length?ts:all);G.recent=[...G.recent,t.id].slice(-5);
   G.topic=t;G.round++;G.turnsLeft=2*alive().length;G.q=null;G.phase='topic';G.phaseT=2200/spd();
@@ -810,12 +810,12 @@ function pubListV(){
   if(PUBS===null)return '<p class="dim" style="font-size:15px">Looking for lobbies…</p>';
   const L=PUBS.filter(p=>p&&p.code&&(!p.ts||ON.now()-p.ts<PUBFRESH));
   if(!L.length)return '<p class="dim" style="font-size:15px">No public lobbies right now. Make one!</p>';
-  return `<div class="publist">${L.map(p=>{const full=p.n>=p.max,play=p.st==='playing';return `<div class="pubrow"><div class="pn">${crownN(p.host)?crownSvg(crownN(p.host),'inline'):''}<b>${nm(p.hn)}</b><small>${esc(p.code)}</small></div><div class="pc">${p.n}/${p.max}</div><div class="ps ${play?'bad':'good'}">${play?'IN GAME':'WAITING'}</div><button class="btn sm" data-act="joinpub" data-v="${esc(p.code)}" id="jp-${esc(p.code)}" ${full&&!play?'disabled':''}>${play?'WATCH':full?'FULL':'JOIN'}</button></div>`}).join('')}</div>`;
+  return `<div class="publist">${L.map(p=>{const full=p.n>=p.max,play=p.st==='playing';return `<div class="pubrow"><div class="pn">${crownN(p.host)?crownSvg(crownN(p.host),'inline'):''}<b>${nm(p.hn)}</b><small>${esc(p.code)}${p.w?' · '+esc(wNames(cfgW(p))):''}</small></div><div class="pc">${p.n}/${p.max}</div><div class="ps ${play?'bad':'good'}">${play?'IN GAME':'WAITING'}</div><button class="btn sm" data-act="joinpub" data-v="${esc(p.code)}" id="jp-${esc(p.code)}" ${full&&!play?'disabled':''}>${play?'WATCH':full?'FULL':'JOIN'}</button></div>`}).join('')}</div>`;
 }
 function drawPubs(){const el=document.getElementById('publist');if(el)el.innerHTML=pubListV()}
 function vsV(){
   const on=onState==='on';
-  return `<button class="back" data-act="home" id="back">◂ back</button><div class="box"><h2>VS MODE</h2><p class="vt">Up to 8 players. One potato. Civil Procedure only, for now.</p>
+  return `<button class="back" data-act="home" id="back">◂ back</button><div class="box"><h2>VS MODE</h2><p class="vt">Up to 8 players. One potato. Civil Procedure, Torts, Contracts, or any mix: the host picks the subjects in the lobby.</p>
   <h3 style="margin-top:14px">ONLINE ${onlineBadge()}</h3>
   ${on?`<div class="row" style="margin:10px 0"><button class="btn gold" data-act="mklobby" data-v="pub" id="mkpub">CREATE PUBLIC LOBBY</button><button class="btn" data-act="mklobby" data-v="net" id="mknet">CREATE PRIVATE LOBBY</button></div>
   <h3 style="margin-top:16px">PUBLIC LOBBIES</h3><div id="publist">${pubListV()}</div>
@@ -826,7 +826,10 @@ function vsV(){
   <p class="dim" style="font-size:14px;margin:0">Offline bot matches count toward your personal VS board only. Online matches count toward the global VS Leaderboard.</p></div>`;
 }
 function lobbySlotsArr(){return Object.entries(LOBBY.slots).map(([id,x])=>({id,...x})).sort((a,b)=>(a.order||0)-(b.order||0))}
-const DEFCFG=()=>({lives:3,time:S.settings.time,max:8,pub:false});
+const DEFCFG=()=>({lives:3,time:S.settings.time,max:8,pub:false,w:'cp'});
+const VSW=[['cp','Civil Procedure'],['torts','Torts'],['k','Contracts']];
+const cfgW=c=>{const w=String((c&&c.w)||'cp').split(',').filter(x=>VSW.some(v=>v[0]===x));return w.length?w:['cp']};
+const wNames=ws=>{const n=ws.map(x=>VSW.find(v=>v[0]===x)[1]);return n.length===3?'Civil Procedure, Torts & Contracts':n.join(' & ')};
 const lcfg=()=>LOBBY?{...DEFCFG(),...(LOBBY.net?(LOBBY.meta&&LOBBY.meta.cfg)||{}:LOBBY.cfg||{})}:DEFCFG();
 async function mkLobby(kind){
   if(kind==='net'||kind==='pub'){
@@ -849,7 +852,7 @@ let lastPubSig='';
 function syncPub(){
   const L=LOBBY;if(!L||!L.net||!L.host||!ON)return;const cfg=lcfg();
   if(!cfg.pub){if(lastPubSig!=='off'){lastPubSig='off';ON.setPub(L.code,null).catch(()=>{})}return}
-  const e={hn:censor(prof().name||'HOST'),n:Object.keys(L.slots||{}).length,max:cfg.max,st:L.meta&&L.meta.status==='playing'?'playing':'lobby',w:Object.keys(L.specs||{}).length};
+  const e={hn:censor(prof().name||'HOST'),n:Object.keys(L.slots||{}).length,max:cfg.max,w:cfgW(cfg).join(','),st:L.meta&&L.meta.status==='playing'?'playing':'lobby',w:Object.keys(L.specs||{}).length};
   const sig=JSON.stringify(e);if(sig===lastPubSig)return;lastPubSig=sig;ON.setPub(L.code,e).catch(()=>{});
 }
 function enterClientGame(L){G={client:true,net:true,mode:'vs',code:L.code,players:[],q:null,phase:'topic',turn:0,round:0,turnsLeft:0,timer:15000,cT:0,narr:{t:'',c:''}};V='game';startLoop();if(L.lastSt)applyState(L.lastSt);else render()}
@@ -890,8 +893,9 @@ function lobbyV(){
   const rtag=x=>x.bot||isHostId(x.id)?'':x.ready?'<span class="rdy on">READY</span>':'<span class="rdy">not ready</span>';
   const nspec=Object.keys(LOBBY.specs||{}).length;
   const chip=(k,v,label,dis)=>`<button class="chip" aria-pressed="${cfg[k]===v}" data-act="lcfg" data-k="${k}" data-v="${v}" id="cfg-${k}-${v}" ${dis?'disabled':''}>${label}</button>`;
-  const rules=`Civil Procedure topics · ${cfg.lives} li${cfg.lives>1?'ves':'fe'} each · ${cfg.time}-second timer (${cfg.time-5}s on a streak; hypotheticals 20s) · up to ${cfg.max} players`;
+  const rules=`${wNames(cfgW(cfg))} topics · ${cfg.lives} li${cfg.lives>1?'ves':'fe'} each · ${cfg.time}-second timer (${cfg.time-5}s on a streak; hypotheticals 20s) · up to ${cfg.max} players`;
   const settings=host?`<h3>LOBBY SETTINGS</h3>
+    <div class="set"><div class="lbl">SUBJECTS (PICK ONE OR MORE)</div><div class="chips">${VSW.map(([k,l])=>`<button class="chip" aria-pressed="${cfgW(cfg).includes(k)}" data-act="lcfgw" data-v="${k}" id="cfg-w-${k}">${l}</button>`).join('')}</div></div>
     <div class="set"><div class="lbl">LIVES PER PLAYER</div><div class="chips">${[1,2,3,4,5].map(n=>chip('lives',n,n+(n===3?' (default)':''))).join('')}</div></div>
     <div class="set"><div class="lbl">ANSWER TIMER</div><div class="chips">${[10,15,20].map(n=>chip('time',n,n+' sec')).join('')}</div></div>
     <div class="set"><div class="lbl">MAX PLAYERS</div><div class="chips">${[2,3,4,5,6,7,8].map(n=>chip('max',n,n,n<sl.length)).join('')}</div></div>
@@ -912,7 +916,7 @@ function lobbyV(){
 function startVS(){
   const sl=lobbySlotsArr(),cfg=lcfg();
   const ps=sl.map(x=>mkPlayer({id:x.id,n:x.n,s:x.s,c:x.c,lives:cfg.lives,cpu:x.bot?{...CPU[x.id.replace('bot_','')],acc:DIFF[x.diff]||.66}:null,remote:!x.bot&&x.id!==ME}));
-  G=newG({mode:'vs',players:ps,code:LOBBY.code,net:LOBBY.net,time:cfg.time,timer:cfg.time*1000});
+  G=newG({mode:'vs',players:ps,code:LOBBY.code,net:LOBBY.net,time:cfg.time,timer:cfg.time*1000,worlds:cfgW(cfg)});
   if(LOBBY.net){LOBBY.meta={...(LOBBY.meta||{}),status:'playing'};ON.setMeta(LOBBY.code,{status:'playing'});syncPub()}
   chatSys('Match started. The potato is warming up.');V='game';newTopic();render();startLoop();
 }
@@ -1008,6 +1012,8 @@ function act(a,v,el){
   else if(a==='rmbot')rmBot(v);
   else if(a==='startvs')startVS();
   else if(a==='tolobby'){stopLoop();G=null;if(LOBBY&&LOBBY.net){LOBBY.meta={...(LOBBY.meta||{}),status:'lobby'};ON.setMeta(LOBBY.code,{status:'lobby'});ON.publish(LOBBY.code,null);syncPub()}V='lobby';render()}
+  else if(a==='lcfgw'){if(!LOBBY||!LOBBY.host)return;const cur=cfgW(lcfg()),on=cur.includes(v);if(on&&cur.length===1)return;const nw=VSW.map(x=>x[0]).filter(x=>x===v?!on:cur.includes(x)),cfg={...lcfg(),w:nw.join(',')};
+    if(LOBBY.net){LOBBY.meta={...(LOBBY.meta||{}),cfg};ON.setMeta(LOBBY.code,{cfg});syncPub();chatSys(`Subjects set to ${wNames(nw)}.`)}else LOBBY.cfg=cfg;render()}
   else if(a==='lcfg'){if(!LOBBY||!LOBBY.host)return;const k=el.dataset.k,val=k==='pub'?v==='true':+v,cfg={...lcfg(),[k]:val};
     if(LOBBY.net){LOBBY.meta={...(LOBBY.meta||{}),cfg};ON.setMeta(LOBBY.code,{cfg});syncPub();if(k==='pub')chatSys(val?'The host made this lobby public.':'The host made this lobby private.');else if(k==='lives')chatSys(`Lives set to ${val}.`)}else LOBBY.cfg=cfg;render()}
   else if(a==='ready'){if(!LOBBY||!LOBBY.net)return;const m=LOBBY.slots[ME];if(!m)return;ON.patchSlot(LOBBY.code,ME,{ready:!m.ready}).catch(()=>{})}
